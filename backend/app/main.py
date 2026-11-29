@@ -5,19 +5,32 @@ from app.routers import (
     compliance,
     dashboard,
     health,
-    risk
+    permissions,
+    risk,
+    roles,
+    users
 )
  
 app = FastAPI(
     title="SQL Contract Testbed API",
-    version="8.0.0"
+    version="8.1.0"
 )
  
 app.include_router(health.router)
+ 
 app.include_router(risk.router)
+ 
 app.include_router(compliance.router)
+ 
 app.include_router(audit.router)
+ 
 app.include_router(dashboard.router)
+ 
+app.include_router(users.router)
+ 
+app.include_router(roles.router)
+ 
+app.include_router(permissions.router)
  
  
 @app.get("/")
