@@ -2,8 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
  
 DATABASE_URL = (
-    "postgresql://postgres:postgres@localhost:5432/contract_db"
-)
+    "postgresql+psycopg2://postgres:postgres@localhost:5432/contract_db")
  
 engine = create_engine(DATABASE_URL)
  

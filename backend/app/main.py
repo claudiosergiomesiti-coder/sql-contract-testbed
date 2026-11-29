@@ -4,6 +4,7 @@ from app.routers import (
     audit,
     compliance,
     dashboard,
+    database,
     health,
     permissions,
     risk,
@@ -31,6 +32,8 @@ app.include_router(users.router)
 app.include_router(roles.router)
  
 app.include_router(permissions.router)
+
+app.include_router(database.router)
  
  
 @app.get("/")
