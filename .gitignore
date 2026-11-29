@@ -13,3 +13,18 @@ artifacts/*.json
 
 # VS Code
 .vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+ 
+# Entornos virtuales
+.venv/
+venv/
+ 
+# Cache pytest
+.pytest_cache/
+ 
+# Archivos temporales
+*.tmp
