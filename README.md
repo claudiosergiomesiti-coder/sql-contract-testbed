@@ -1,268 +1,576 @@
+# SQL Contract Testbed
 
-SQL Contract Testbed
-Descripción
-SQL Contract Testbed es una plataforma de pruebas automatizadas para contratos SQL basada en PostgreSQL, pgTAP y pg_prove.
-El proyecto permite validar tablas, restricciones, claves foráneas, funciones, vistas y reglas de negocio mediante una suite de pruebas completamente automatizada que puede ejecutarse tanto localmente como desde GitHub Actions.
-Su objetivo es proporcionar una arquitectura SQL mantenible, verificable y orientada a la calidad mediante migraciones versionadas y pruebas automáticas continuas.
-Estado actual
-Versión actual: v5.9-policy-exceptions
-Última migración: V300
-Estado CI/CD: ✅ PASS
-GitHub Actions: ✅ Operativo
-Trabajo completo: ✅
-Última actualización: 2026-11-27
-Tecnologías
-PostgreSQL 16.16
-pgTAP 1.3.4
-pg_prove 3.37
-Docker Desktop
-Docker Compose
-WSL2
-Ubuntu
-GitHub Actions
-PowerShell
-Infraestructura validada
-Sistema
-Windows 11
-WSL2
-Ubuntu
-Contenedores
-Docker Desktop ✅
-Docker Compose ✅
-Base de datos
-Verificada mediante:
-SELECT version();
-Resultado:
-PostgreSQL 16.16
-Bases verificadas:
-contract_db
-postgres
-template0
-template1
-pgTAP
-Verificación:
-SELECT extname, extversion
-FROM pg_extension;
-Extensiones instaladas:
-Extension
-Version
-plpgsql
-1.0
-pgtap
-1.3.4
-Estado:
-PostgreSQL 16.16 ✅
-pgTAP 1.3.4 ✅
-Scripts PowerShell
-bootstrap.ps1
-parse-tap.ps1
-generate-report.ps1
-validate-report.ps1
-actualizar-readme.ps1
-Artefactos generados
-postgres-version.txt
-pgtap-version.txt
-pgprove-version.txt
-pgprove-sample.log
-validation-report.json
-Suite de pruebas
-Estado actual:
-PASS
-Resumen:
-Tests ejecutados: 300+
-Fallos: 0
-Cobertura:
-Tablas
-Restricciones
-Claves foráneas
-Datos de prueba
-Funciones SQL
-Vistas SQL
-Reglas de negocio
-Seguridad
-Auditoría
-Compliance
-Risk Management
-Governance
-CI/CD
-Pipeline automatizado mediante GitHub Actions.
-Workflow principal:
-Checkout
-Build Image
-Start Container
-Wait PostgreSQL
-Verify PostgreSQL
-Create pgTAP Extension
-Copy SQL Folder
-Run Bootstrap
-Ejecutar Suite Completa
-Resultado actual:
-✅ Trabajo completo
-✅ Suite completa ejecutada
-✅ bootstrap.sql operativo
-✅ all-tests.sql operativo
-✅ Pipeline GitHub Actions estable
-Arquitectura
-✅ bootstrap.sql organizado por dominios
-✅ all-tests.sql organizado por dominios
-✅ PostgreSQL 16.16
-✅ pgTAP 1.3.4
-✅ pg_prove 3.37
-✅ GitHub Actions
-✅ CI/CD estable
-✅ Más de 300 migraciones y pruebas automatizadas
-Dominios implementados
-Business
-✅ Sales
-✅ Product Catalog
-✅ Inventory Management
-✅ Warehouse Operations
-✅ Supplier Management
-✅ Procurement
-✅ Financial Analytics
-✅ Customer Loyalty
-Logistics
-✅ Shipping
-✅ Tracking
-✅ Carriers
-✅ Shipment Management
-Monitoring
-✅ Notifications
-✅ Monitoring
-✅ Alerts
-✅ Audit Events
-✅ Audit Summary
-✅ Compliance Foundation
-Security
-Identity & Access Management
-✅ Roles
-✅ Users
-✅ Permissions
-✅ Role Permissions
-✅ User Permissions
-✅ RBAC Foundation
-Authentication
-✅ Sessions
-✅ Login Events
-✅ Password Policies
-✅ MFA Methods
-Security Operations
-✅ Security Incidents
-✅ Incident Response
-Threat Intelligence
-✅ Threat Classifications
-✅ Threat Monitoring
-Security Analytics
-✅ Security Metrics
-✅ Security Dashboard
-Governance, Risk & Compliance (GRC)
-Compliance
-✅ Compliance Metrics
-✅ Compliance Dashboard
-✅ Compliance Score
-Governance
-✅ Security Controls
-✅ Control Effectiveness
-✅ Control Testing
-Policies
-✅ Security Policies
-✅ Policy Exceptions
-Risk Management
-✅ Risk Register
-✅ Risk Assessments
-✅ Risk Reviews
-✅ Risk Ownership
-✅ Risk Mitigation
-✅ Risk Escalation
-Hito actual
-V300 - Policy Exceptions
-Completado:
-✅ Security Incidents
-✅ Incident Response
-✅ Threat Intelligence
-✅ Security Dashboard
-✅ Compliance Analytics
-✅ Security Governance
-✅ Security Policies
-✅ Risk Register
-✅ Risk Assessments
-✅ Risk Reviews
-✅ Risk Ownership
-✅ Risk Mitigation
-✅ Risk Escalation
-✅ Control Effectiveness
-✅ Control Testing
-✅ Policy Exceptions
-Estado:
-✅ Suite completa PASS
-✅ CI/CD estable
-✅ Arquitectura organizada
-Historial de versiones
-Plataforma
-v0.2-ci-bootstrap
-v0.3-github-bootstrap-pass
-v1.0-pgtap-ci
-v1.1-reporting
-v1.3-business-model
-v1.4-analytics
-v1.5-executive-metrics
-v2-github-actions-baseline
-v2.1-github-actions-stable
-v2.2-business-platform
-v2.3-financial-analytics
-Logistics & Audit
-v3.0-warehouse-operations
-v3.1-shipping-logistics
-v3.2-tracking-carriers
-v3.3-notifications-monitoring
-v3.4-architecture-cleanup
-v3.5-audit-compliance
-Security
-v3.6-security-access-control
-v3.7-users-management
-v3.8-permissions-management
-v3.9-role-permissions
-v4.0-rbac-foundation
-v4.1-authentication-sessions
-v4.2-login-events-audit
-v4.3-security-foundation
-v4.4-mfa-foundation
-v4.5-security-incidents
-v4.6-incident-response
-v4.7-threat-intelligence
-v4.8-security-dashboard
-v4.9-compliance-analytics
-Governance, Risk & Compliance
-v5.0-security-governance
-v5.1-security-policies
-v5.2-risk-register
-v5.3-risk-mitigation
-v5.7-grc-foundation
-v5.9-policy-exceptions
-Backups
-sql-contract-testbed-backup.zip
-sql-contract-testbed-postgres-real.zip
-sql-contract-testbed-before-pgtap.zip
-sql-contract-testbed-pgtap-working.zip
-sql-contract-testbed-v0.1-operativo.zip
-Próxima etapa
-V301+
-Evolución del proyecto hacia funcionalidades de mayor valor:
-Access Review Campaigns
-Segregation of Duties
-Exception Approval Workflows
-Executive Risk Dashboards
-Advanced GRC Workflows
-Security Governance Automation
-Estado General
-✅ PostgreSQL
-✅ pgTAP
-✅ Docker
-✅ GitHub Actions
-✅ Business Domains
-✅ Logistics Domains
-✅ Audit Domains
-✅ Security Platform
-✅ Governance, Risk & Compliance
-✅ V300
+## Descripción
+
+SQL Contract Testbed es una plataforma GRC (Governance, Risk & Compliance) construida sobre PostgreSQL, diseñada para demostrar buenas prácticas de modelado relacional, migraciones versionadas, pruebas automatizadas, CI/CD y desarrollo evolutivo orientado a dominios.
+
+El proyecto comenzó como un framework de validación SQL con PostgreSQL, pgTAP y pg_prove y evolucionó hacia una plataforma completa de gestión de seguridad, riesgo, cumplimiento, auditoría y analítica ejecutiva.
+
+Actualmente el proyecto se encuentra dividido en dos capas principales:
+
+- **Database Platform (V001–V450)**
+- **Application Platform (API001+)**
+
+---
+
+# Estado Actual
+
+## Versión actual
+
+```text
+v8.0-api-foundation
+```
+
+## Estado general
+
+```text
 ✅ PASS
+✅ Operativo
+✅ CI/CD estable
+✅ API funcionando
+✅ Swagger disponible
+```
+
+## Última migración SQL
+
+```text
+V450
+```
+
+## Último hito API
+
+```text
+API001–API010
+FastAPI Foundation
+```
+
+## Última actualización
+
+```text
+2026
+```
+
+---
+
+# Arquitectura
+
+## Vista general
+
+```text
+Frontend (Futuro)
+        ↓
+FastAPI
+        ↓
+Application Services
+        ↓
+SQLAlchemy
+        ↓
+PostgreSQL
+```
+
+---
+
+# Database Platform
+
+## Estado
+
+```text
+V001 → V450
+✅ Completado
+```
+
+---
+
+## Tecnologías
+
+- PostgreSQL 16
+- pgTAP
+- pg_prove
+- Docker Desktop
+- Docker Compose
+- GitHub Actions
+- PowerShell
+- WSL2
+
+---
+
+## Capacidades implementadas
+
+### Business
+
+- Sales
+- Product Catalog
+- Inventory Management
+- Warehouse Operations
+- Supplier Management
+- Procurement
+- Financial Analytics
+- Customer Loyalty
+
+### Logistics
+
+- Shipping
+- Tracking
+- Carriers
+- Shipment Management
+
+### Monitoring
+
+- Notifications
+- Monitoring
+- Alerts
+- Audit Events
+- Audit Summary
+
+### Security
+
+#### Identity & Access Management
+
+- Users
+- Roles
+- Permissions
+- User Permissions
+- Role Permissions
+- RBAC Foundation
+
+#### Authentication
+
+- Sessions
+- Login Events
+- Password Policies
+- MFA Methods
+
+#### Security Operations
+
+- Security Incidents
+- Incident Response
+
+#### Threat Intelligence
+
+- Threat Classifications
+- Threat Monitoring
+
+#### Security Analytics
+
+- Security Metrics
+- Security Dashboard
+
+---
+
+# Governance, Risk & Compliance
+
+## Governance
+
+- Security Controls
+- Control Testing
+- Control Effectiveness
+- Security Governance
+
+## Risk Management
+
+- Risk Register
+- Risk Assessments
+- Risk Reviews
+- Risk Ownership
+- Risk Mitigation
+- Risk Escalation
+
+## Compliance
+
+- Compliance Metrics
+- Compliance Dashboard
+- Compliance Analytics
+- Compliance Score
+
+## Policies
+
+- Security Policies
+- Policy Exceptions
+
+---
+
+# Audit Platform
+
+## Audit Evidence
+
+- Audit Evidence
+- Evidence Reviews
+
+## Audit Findings
+
+- Audit Findings
+- Remediation Tracking
+
+## Audit Readiness
+
+- Readiness Assessment
+- Validation Workflow
+- Closure Validation
+
+---
+
+# Advanced GRC Workflows
+
+## Access Reviews
+
+- Campaigns
+- Review Items
+- Review Dashboards
+
+## Segregation of Duties
+
+- SoD Rules
+- SoD Violations
+- SoD Analytics
+
+## Exception Management
+
+- Exception Requests
+- Exception Approvals
+- Workflow Tracking
+
+## Remediation Management
+
+- Plans
+- Tasks
+- Tracking
+- Closures
+- Validations
+
+---
+
+# Analytics Engines
+
+La plataforma ya incorpora motores analíticos internos capaces de calcular métricas, clasificaciones y exposiciones de riesgo.
+
+---
+
+## Risk Score Engine
+
+```text
+V401–V410
+```
+
+Funciones principales:
+
+- calculate_risk_score()
+- classify_risk_score()
+- critical_risk_exposure()
+
+---
+
+## Control Effectiveness Engine
+
+```text
+V411–V420
+```
+
+Funciones principales:
+
+- calculate_control_score()
+- classify_control_effectiveness()
+- effective_control_exposure()
+
+---
+
+## Compliance Scoring Engine
+
+```text
+V421–V430
+```
+
+Funciones principales:
+
+- calculate_compliance_score()
+- classify_compliance_score()
+- overall_compliance_exposure()
+
+---
+
+## Audit Readiness Engine
+
+```text
+V431–V440
+```
+
+Funciones principales:
+
+- calculate_audit_readiness()
+- classify_audit_readiness()
+- audit_readiness_exposure()
+
+---
+
+## Executive KPI Engine
+
+```text
+V441–V450
+```
+
+Funciones principales:
+
+- calculate_executive_kpi()
+- classify_executive_kpi()
+- executive_risk_exposure()
+
+---
+
+# Application Platform
+
+## Estado
+
+```text
+API001–API010
+✅ Completado
+```
+
+---
+
+## Tecnologías
+
+- Python
+- FastAPI
+- Uvicorn
+- SQLAlchemy
+- Pydantic
+
+---
+
+# FastAPI Foundation
+
+Actualmente la aplicación ya dispone de:
+
+```text
+✅ Runtime Python
+
+✅ FastAPI
+
+✅ Uvicorn
+
+✅ Swagger
+
+✅ OpenAPI
+
+✅ Routing Foundation
+```
+
+---
+
+## Endpoints disponibles
+
+### Health
+
+```http
+GET /health
+```
+
+### Risk
+
+```http
+GET /risk
+```
+
+### Compliance
+
+```http
+GET /compliance
+```
+
+### Audit
+
+```http
+GET /audit
+```
+
+### Dashboard
+
+```http
+GET /dashboard
+```
+
+---
+
+# Calidad
+
+## Base de datos
+
+Validada mediante:
+
+- pgTAP
+- pg_prove
+
+---
+
+## CI/CD
+
+Pipeline automatizado con:
+
+```text
+GitHub Actions
+```
+
+Etapas principales:
+
+- Checkout
+- Build
+- PostgreSQL Validation
+- pgTAP Validation
+- Bootstrap Execution
+- Test Execution
+
+---
+
+## Estado de pruebas
+
+```text
+PASS
+```
+
+---
+
+# Infraestructura
+
+## Sistema
+
+- Windows 11
+- WSL2
+- Ubuntu
+
+## Contenedores
+
+- Docker Desktop
+- Docker Compose
+
+## Base de datos
+
+```text
+contract_db
+```
+
+---
+
+# Estructura del Proyecto
+
+```text
+sql-contract-testbed
+
+├── sql
+│   ├── V001 ... V450
+│
+├── backend
+│   ├── app
+│   │   ├── routers
+│   │   ├── schemas
+│   │   ├── models
+│   │   ├── services
+│   │   ├── database.py
+│   │   └── main.py
+│   │
+│   └── tests
+│
+├── bootstrap.sql
+├── all-tests.sql
+└── .github
+```
+
+---
+
+# Roadmap
+
+## Próxima etapa
+
+```text
+API011–API020
+```
+
+Authentication Layer
+
+Capacidades previstas:
+
+- JWT Authentication
+- Users API
+- Roles API
+- Permissions API
+- RBAC API
+- Current User Endpoint
+
+---
+
+## Etapas posteriores
+
+```text
+API021–API030
+Risk API
+
+API031–API040
+Compliance API
+
+API041–API050
+Audit API
+
+API051–API060
+Executive Dashboard API
+```
+
+---
+
+# Estado General
+
+```text
+✅ PostgreSQL
+
+✅ pgTAP
+
+✅ pg_prove
+
+✅ Docker
+
+✅ GitHub Actions
+
+✅ Business Platform
+
+✅ Logistics Platform
+
+✅ Monitoring Platform
+
+✅ Security Platform
+
+✅ Governance Platform
+
+✅ Risk Platform
+
+✅ Compliance Platform
+
+✅ Audit Platform
+
+✅ Analytics Engines
+
+✅ V450
+
+✅ Python
+
+✅ FastAPI
+
+✅ Swagger
+
+✅ API001–API010
+
+✅ PASS
+```
+
+## Objetivo
+
+Construir una plataforma GRC completa que integre:
+
+```text
+Governance
+Risk
+Compliance
+Audit
+Security
+Analytics
+APIs
+Executive Reporting
+```
+
+sobre una arquitectura moderna basada en PostgreSQL y FastAPI.
