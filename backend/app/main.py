@@ -8,6 +8,7 @@ from app.routers import (
     health,
     permissions,
     role_permissions,
+    user_permissions,
     risk,
     roles,
     users
@@ -35,6 +36,8 @@ app.include_router(roles.router)
 app.include_router(permissions.router)
 
 app.include_router(role_permissions.router)
+
+app.include_router(user_permissions.router)
 
 app.include_router(database.router)
  
