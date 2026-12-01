@@ -15,6 +15,7 @@ from app.routers import (
     security_incidents,
     user_permissions,
     sessions,
+    threat_classifications,
     risk,
     roles,
     users
@@ -56,6 +57,8 @@ app.include_router(mfa_methods.router)
 app.include_router(security_incidents.router)
 
 app.include_router(incident_responses.router)
+
+app.include_router(threat_classifications.router)
 
 app.include_router(database.router)
  
