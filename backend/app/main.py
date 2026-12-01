@@ -12,6 +12,7 @@ from app.routers import (
     password_policies,
     permissions,
     role_permissions,
+    security_controls,
     security_incidents,
     security_metrics,
     user_permissions,
@@ -62,6 +63,8 @@ app.include_router(incident_responses.router)
 app.include_router(threat_classifications.router)
 
 app.include_router(security_metrics.router)
+
+app.include_router(security_controls.router)
 
 app.include_router(database.router)
  
