@@ -11,6 +11,7 @@ from app.routers import (
     password_policies,
     permissions,
     role_permissions,
+    security_incidents,
     user_permissions,
     sessions,
     risk,
@@ -50,6 +51,8 @@ app.include_router(login_events.router)
 app.include_router(password_policies.router)
 
 app.include_router(mfa_methods.router)
+
+app.include_router(security_incidents.router)
 
 app.include_router(database.router)
  
