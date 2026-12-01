@@ -6,6 +6,7 @@ from app.routers import (
     dashboard,
     database,
     health,
+    incident_responses,
     login_events,
     mfa_methods,
     password_policies,
@@ -53,6 +54,8 @@ app.include_router(password_policies.router)
 app.include_router(mfa_methods.router)
 
 app.include_router(security_incidents.router)
+
+app.include_router(incident_responses.router)
 
 app.include_router(database.router)
  
