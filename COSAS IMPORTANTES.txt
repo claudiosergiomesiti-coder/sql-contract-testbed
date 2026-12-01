@@ -1,8 +1,13 @@
 DONDE SE GUARDAN LAS ETIQUETAS DEL PROYECTO Y COMO VERLAS
 
-COMANDO PS:
+pROYECTO ESTA EN: 
 
-git tag 
+C:\Users\paste\sql-contract-testbed
+
+
+COMANDO ETIQUETAS PS:
+
+git tag O dir .git\refs\tags
 
 APARECE ALGO COMO :
 

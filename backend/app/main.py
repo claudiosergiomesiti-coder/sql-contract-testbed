@@ -6,6 +6,7 @@ from app.routers import (
     dashboard,
     database,
     health,
+    login_events,
     permissions,
     role_permissions,
     user_permissions,
@@ -41,6 +42,8 @@ app.include_router(role_permissions.router)
 app.include_router(user_permissions.router)
 
 app.include_router(sessions.router)
+
+app.include_router(login_events.router)
 
 app.include_router(database.router)
  
