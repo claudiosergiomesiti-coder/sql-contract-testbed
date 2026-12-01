@@ -7,6 +7,7 @@ from app.routers import (
     database,
     health,
     login_events,
+    password_policies,
     permissions,
     role_permissions,
     user_permissions,
@@ -44,6 +45,8 @@ app.include_router(user_permissions.router)
 app.include_router(sessions.router)
 
 app.include_router(login_events.router)
+
+app.include_router(password_policies.router)
 
 app.include_router(database.router)
  
