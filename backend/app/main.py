@@ -18,6 +18,7 @@ from app.routers import (
     security_controls,
     security_incidents,
     security_metrics,
+    security_policies,
     user_permissions,
     sessions,
     threat_classifications,
@@ -74,6 +75,8 @@ app.include_router(control_effectiveness.router)
 app.include_router(control_tests.router)
 
 app.include_router(policy_exceptions.router)
+
+app.include_router(security_policies.router)
 
 app.include_router(database.router)
  
