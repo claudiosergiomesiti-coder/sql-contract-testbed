@@ -13,6 +13,7 @@ from app.routers import (
     mfa_methods,
     password_policies,
     permissions,
+    policy_exceptions,
     role_permissions,
     security_controls,
     security_incidents,
@@ -71,6 +72,8 @@ app.include_router(security_controls.router)
 app.include_router(control_effectiveness.router)
 
 app.include_router(control_tests.router)
+
+app.include_router(policy_exceptions.router)
 
 app.include_router(database.router)
  
