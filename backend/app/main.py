@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from app.routers import (
     audit,
     compliance,
+    compliance_metrics,
     control_effectiveness,
     control_tests,
     dashboard,
@@ -77,6 +78,8 @@ app.include_router(control_tests.router)
 app.include_router(policy_exceptions.router)
 
 app.include_router(security_policies.router)
+
+app.include_router(compliance_metrics.router)
 
 app.include_router(database.router)
  
