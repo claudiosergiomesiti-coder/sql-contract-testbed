@@ -4,6 +4,7 @@ from app.routers import (
     audit,
     compliance,
     compliance_metrics,
+    compliance_scoring_model,
     control_effectiveness,
     control_tests,
     dashboard,
@@ -80,6 +81,8 @@ app.include_router(policy_exceptions.router)
 app.include_router(security_policies.router)
 
 app.include_router(compliance_metrics.router)
+
+app.include_router(compliance_scoring_model.router)
 
 app.include_router(database.router)
  
