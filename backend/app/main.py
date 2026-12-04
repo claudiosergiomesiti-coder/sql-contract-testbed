@@ -12,6 +12,7 @@ from app.routers import (
     control_tests,
     dashboard,
     database,
+    finding_remediations,
     health,
     incident_responses,
     login_events,
@@ -19,6 +20,7 @@ from app.routers import (
     password_policies,
     permissions,
     policy_exceptions,
+    remediation_plans,
     role_permissions,
     security_controls,
     security_incidents,
@@ -92,6 +94,10 @@ app.include_router(audit_events.router)
 app.include_router(audit_evidence.router)
 
 app.include_router(audit_findings.router)
+
+app.include_router(finding_remediations.router)
+
+app.include_router(remediation_plans.router)
 
 app.include_router(database.router)
  
