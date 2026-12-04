@@ -22,6 +22,7 @@ from app.routers import (
     password_policies,
     permissions,
     policy_exceptions,
+    readiness_reviews,
     remediation_closures,
     remediation_plans,
     remediation_tasks,
@@ -116,6 +117,8 @@ app.include_router(closure_validations.router)
 app.include_router(validation_approvals.router)
 
 app.include_router(audit_readiness.router)
+
+app.include_router(readiness_reviews.router)
 
 app.include_router(database.router)
  
