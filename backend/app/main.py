@@ -5,6 +5,7 @@ from app.routers import (
     audit_events,
     audit_evidence,
     audit_findings,
+    closure_validations,
     compliance,
     compliance_metrics,
     compliance_scoring_model,
@@ -107,6 +108,8 @@ app.include_router(remediation_tasks.router)
 app.include_router(remediation_tracking.router)
 
 app.include_router(remediation_closures.router)
+
+app.include_router(closure_validations.router)
 
 app.include_router(database.router)
  
