@@ -21,6 +21,7 @@ from app.routers import (
     permissions,
     policy_exceptions,
     remediation_plans,
+    remediation_tasks,
     role_permissions,
     security_controls,
     security_incidents,
@@ -98,6 +99,8 @@ app.include_router(audit_findings.router)
 app.include_router(finding_remediations.router)
 
 app.include_router(remediation_plans.router)
+
+app.include_router(remediation_tasks.router)
 
 app.include_router(database.router)
  
