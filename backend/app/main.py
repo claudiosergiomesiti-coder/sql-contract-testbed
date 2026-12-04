@@ -14,6 +14,7 @@ from app.routers import (
     control_tests,
     dashboard,
     database,
+    evidence_reviews,
     finding_remediations,
     health,
     incident_responses,
@@ -119,6 +120,8 @@ app.include_router(validation_approvals.router)
 app.include_router(audit_readiness.router)
 
 app.include_router(readiness_reviews.router)
+
+app.include_router(evidence_reviews.router)
 
 app.include_router(database.router)
  
