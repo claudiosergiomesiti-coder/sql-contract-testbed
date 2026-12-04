@@ -12,4 +12,3 @@ router = APIRouter(
 @router.get("/")
 def readiness_reviews():
     return get_readiness_reviews()
- 
