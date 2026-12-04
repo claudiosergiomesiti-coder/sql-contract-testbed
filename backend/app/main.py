@@ -28,6 +28,11 @@ from app.routers import (
     remediation_plans,
     remediation_tasks,
     remediation_tracking,
+    risk_assessments,
+    risk_mitigations,
+    risk_owners,
+    risk_register,
+    risk_reviews,
     role_permissions,
     security_controls,
     security_incidents,
@@ -122,6 +127,16 @@ app.include_router(audit_readiness.router)
 app.include_router(readiness_reviews.router)
 
 app.include_router(evidence_reviews.router)
+
+app.include_router(risk_register.router)
+
+app.include_router(risk_assessments.router)
+
+app.include_router(risk_reviews.router)
+
+app.include_router(risk_owners.router)
+
+app.include_router(risk_mitigations.router)
 
 app.include_router(database.router)
  
