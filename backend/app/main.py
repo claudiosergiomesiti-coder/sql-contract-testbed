@@ -20,6 +20,7 @@ from app.routers import (
     password_policies,
     permissions,
     policy_exceptions,
+    remediation_closures,
     remediation_plans,
     remediation_tasks,
     remediation_tracking,
@@ -104,6 +105,8 @@ app.include_router(remediation_plans.router)
 app.include_router(remediation_tasks.router)
 
 app.include_router(remediation_tracking.router)
+
+app.include_router(remediation_closures.router)
 
 app.include_router(database.router)
  
