@@ -33,6 +33,7 @@ from app.routers import (
     user_permissions,
     sessions,
     threat_classifications,
+    validation_approvals,
     risk,
     roles,
     users
@@ -110,6 +111,8 @@ app.include_router(remediation_tracking.router)
 app.include_router(remediation_closures.router)
 
 app.include_router(closure_validations.router)
+
+app.include_router(validation_approvals.router)
 
 app.include_router(database.router)
  
