@@ -1,0 +1,175 @@
+# Endpoint Inventory
+
+Generated automatically from OpenAPI.
+
+- GET /
+  - summary: Root
+- GET /access-review-campaigns/
+  - tags: access-review-campaigns
+  - summary: Access Review Campaigns
+- GET /access-review-items/
+  - tags: access-review-items
+  - summary: Access Review Items
+- GET /audit-events/
+  - tags: audit-events
+  - summary: Audit Events
+- GET /audit-evidence/
+  - tags: audit-evidence
+  - summary: Audit Evidence
+- GET /audit-findings/
+  - tags: audit-findings
+  - summary: Audit Findings
+- GET /audit-readiness/
+  - tags: audit-readiness
+  - summary: Audit Readiness
+- GET /audit/
+  - tags: audit
+  - summary: Get Audit
+- GET /closure-validations/
+  - tags: closure-validations
+  - summary: Closure Validations
+- GET /compliance-metrics/
+  - tags: compliance-metrics
+  - summary: Compliance Metrics
+- GET /compliance-scoring-model/
+  - tags: compliance-scoring-model
+  - summary: Compliance Scoring Model
+- GET /compliance/
+  - tags: compliance
+  - summary: Get Compliance
+- GET /control-effectiveness/
+  - tags: control-effectiveness
+  - summary: Control Effectiveness
+- GET /control-scoring-model/
+  - tags: control-scoring-model
+  - summary: Control Scoring Model
+- GET /control-tests/
+  - tags: control-tests
+  - summary: Control Tests
+- GET /dashboard-snapshots/
+  - tags: dashboard-snapshots
+  - summary: Dashboard Snapshots
+- GET /dashboard/
+  - tags: dashboard
+  - summary: Get Dashboard
+- GET /database/
+  - tags: database
+  - summary: Database Status
+- GET /evidence-reviews/
+  - tags: evidence-reviews
+  - summary: Evidence Reviews
+- GET /exception-approvals/
+  - tags: exception-approvals
+  - summary: Exception Approvals
+- GET /exception-requests/
+  - tags: exception-requests
+  - summary: Exception Requests
+- GET /executive-kpi-model/
+  - tags: executive-kpi-model
+  - summary: Executive Kpi Model
+- GET /executive-metrics/
+  - tags: executive-metrics
+  - summary: Executive Metrics
+- GET /finding-remediations/
+  - tags: finding-remediations
+  - summary: Finding Remediations
+- GET /health
+  - summary: Health
+- GET /incident-responses/
+  - tags: incident-responses
+  - summary: Incident Responses
+- GET /login-events/
+  - tags: login-events
+  - summary: Login Events
+- GET /mfa-methods/
+  - tags: mfa-methods
+  - summary: Mfa Methods
+- GET /password-policies/
+  - tags: password-policies
+  - summary: Password Policies
+- GET /permissions/
+  - tags: permissions
+  - summary: Permissions
+- GET /policy-exceptions/
+  - tags: policy-exceptions
+  - summary: Policy Exceptions
+- GET /readiness-reviews/
+  - tags: readiness-reviews
+  - summary: Readiness Reviews
+- GET /remediation-closures/
+  - tags: remediation-closures
+  - summary: Remediation Closures
+- GET /remediation-plans/
+  - tags: remediation-plans
+  - summary: Remediation Plans
+- GET /remediation-tasks/
+  - tags: remediation-tasks
+  - summary: Remediation Tasks
+- GET /remediation-tracking/
+  - tags: remediation-tracking
+  - summary: Remediation Tracking
+- GET /risk-assessments/
+  - tags: risk-assessments
+  - summary: Risk Assessments
+- GET /risk-escalations/
+  - tags: risk-escalations
+  - summary: Risk Escalations
+- GET /risk-mitigations/
+  - tags: risk-mitigations
+  - summary: Risk Mitigations
+- GET /risk-owners/
+  - tags: risk-owners
+  - summary: Risk Owners
+- GET /risk-register/
+  - tags: risk-register
+  - summary: Risk Register
+- GET /risk-reviews/
+  - tags: risk-reviews
+  - summary: Risk Reviews
+- GET /risk-scoring-model/
+  - tags: risk-scoring-model
+  - summary: Risk Scoring Model
+- GET /risk/
+  - tags: risk
+  - summary: Get Risks
+- GET /role-permissions/
+  - tags: role-permissions
+  - summary: Role Permissions
+- GET /roles/
+  - tags: roles
+  - summary: Roles
+- GET /security-controls/
+  - tags: security-controls
+  - summary: Security Controls
+- GET /security-incidents/
+  - tags: security-incidents
+  - summary: Security Incidents
+- GET /security-metrics/
+  - tags: security-metrics
+  - summary: Security Metrics
+- GET /security-policies/
+  - tags: security-policies
+  - summary: Security Policies
+- GET /sessions/
+  - tags: sessions
+  - summary: Sessions
+- GET /sod-rules/
+  - tags: sod-rules
+  - summary: Sod Rules
+- GET /sod-violations/
+  - tags: sod-violations
+  - summary: Sod Violations
+- GET /threat-classifications/
+  - tags: threat-classifications
+  - summary: Threat Classifications
+- GET /user-permissions/
+  - tags: user-permissions
+  - summary: User Permissions
+- GET /users/
+  - tags: users
+  - summary: Users
+- GET /validation-approvals/
+  - tags: validation-approvals
+  - summary: Validation Approvals
+
+Total endpoints: 57
