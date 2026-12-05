@@ -1,14 +1,13 @@
 from pathlib import Path
 import sys
  
- 
 if len(sys.argv) < 3:
     print(
-        "Uso: python generate_schema.py ClassName campo1:str campo2:int"
+        "Uso: python generate_schema.py User username:str email:str"
     )
     sys.exit(1)
  
-class_name = sys.argv[1]
+entity_name = sys.argv[1]
  
 fields = sys.argv[2:]
  
@@ -17,12 +16,13 @@ lines = []
 lines.append("from pydantic import BaseModel")
 lines.append("")
 lines.append("")
+ 
+# Response
 lines.append(
-    f"class {class_name}Response(BaseModel):"
+    f"class {entity_name}Response(BaseModel):"
 )
  
 lines.append("")
- 
 lines.append("    id: int")
  
 for field in fields:
@@ -35,16 +35,44 @@ for field in fields:
  
 lines.append("")
 lines.append("    class Config:")
+lines.append("        from_attributes = True")
 lines.append("")
+lines.append("")
+ 
+# Create
 lines.append(
-    "        from_attributes = True"
+    f"class {entity_name}Create(BaseModel):"
 )
  
-filename = (
-    class_name
-    .replace("Response", "")
-    .lower()
+lines.append("")
+ 
+for field in fields:
+ 
+    name, field_type = field.split(":")
+ 
+    lines.append(
+        f"    {name}: {field_type}"
+    )
+ 
+lines.append("")
+lines.append("")
+ 
+# Update
+lines.append(
+    f"class {entity_name}Update(BaseModel):"
 )
+ 
+lines.append("")
+ 
+for field in fields:
+ 
+    name, field_type = field.split(":")
+ 
+    lines.append(
+        f"    {name}: {field_type} | None = None"
+    )
+ 
+filename = entity_name.lower()
  
 output_file = (
     Path("backend/app/schemas")
@@ -58,4 +86,8 @@ output_file.write_text(
  
 print(
     f"Generated: {output_file}"
+)
+ 
+print(
+    f"Schema Factory v2 -> {entity_name}"
 )
