@@ -6,6 +6,8 @@ from app.routers import (
     audit,
     audit_events,
     audit_evidence,
+    exception_approvals,
+    exception_requests,
     audit_findings,
     audit_readiness,
     closure_validations,
@@ -149,6 +151,10 @@ app.include_router(risk_scoring_model.router)
 app.include_router(access_review_campaigns.router)
 
 app.include_router(access_review_items.router)
+
+app.include_router(exception_requests.router)
+
+app.include_router(exception_approvals.router)
 
 app.include_router(database.router)
  
