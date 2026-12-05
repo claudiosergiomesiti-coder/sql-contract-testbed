@@ -1,6 +1,7 @@
 from fastapi import FastAPI
  
 from app.routers import (
+    access_review_campaigns,
     audit,
     audit_events,
     audit_evidence,
@@ -143,6 +144,8 @@ app.include_router(risk_mitigations.router)
 app.include_router(risk_escalations.router)
 
 app.include_router(risk_scoring_model.router)
+
+app.include_router(access_review_campaigns.router)
 
 app.include_router(database.router)
  
