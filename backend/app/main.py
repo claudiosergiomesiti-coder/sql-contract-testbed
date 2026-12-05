@@ -3,6 +3,8 @@ from fastapi import FastAPI
 from app.routers import (
     access_review_campaigns,
     access_review_items,
+    sod_rules,
+    sod_violations,
     audit,
     audit_events,
     audit_evidence,
@@ -155,6 +157,10 @@ app.include_router(access_review_items.router)
 app.include_router(exception_requests.router)
 
 app.include_router(exception_approvals.router)
+
+app.include_router(sod_rules.router)
+
+app.include_router(sod_violations.router)
 
 app.include_router(database.router)
  
