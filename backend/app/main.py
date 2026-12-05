@@ -29,10 +29,12 @@ from app.routers import (
     remediation_tasks,
     remediation_tracking,
     risk_assessments,
+    risk_escalations,
     risk_mitigations,
     risk_owners,
     risk_register,
     risk_reviews,
+    risk_scoring_model,
     role_permissions,
     security_controls,
     security_incidents,
@@ -137,6 +139,10 @@ app.include_router(risk_reviews.router)
 app.include_router(risk_owners.router)
 
 app.include_router(risk_mitigations.router)
+
+app.include_router(risk_escalations.router)
+
+app.include_router(risk_scoring_model.router)
 
 app.include_router(database.router)
  
