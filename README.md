@@ -13,56 +13,59 @@ Actualmente el proyecto se encuentra dividido en dos capas principales:
 
 ---
 
-# Estado Actual
+## Estado Actual
 
-## Versión actual
+### Versión actual
 
-v8.28-closure-validations-integration
+v8.45-api236-platform-complete
 
-## Estado general
+### Estado general
 
 ✅ PASS  
 ✅ Operativo  
 ✅ CI/CD estable  
-✅ API funcionando  
+✅ FastAPI funcionando  
 ✅ Swagger disponible  
-✅ PostgreSQL integrado
+✅ PostgreSQL integrado  
+✅ SQLAlchemy integrado  
+✅ Executive Analytics operativo
 
-## Última migración SQL
+### Última migración SQL
 
 V450
 
-## Último hito API
+### Último hito API
 
-API145–API148
+API233–API236
 
-Closure Validations
+Dashboard Snapshots
 
-## Última actualización
+### Última actualización
 
 2026
 
 ---
 
-# Application Platform
+## Application Platform
 
-## Estado
+### Estado
 
-API001–API148
+API001–API236
 
 ✅ Completado
 
-## Tecnologías
+### Tecnologías
 
 - Python
 - FastAPI
 - Uvicorn
 - SQLAlchemy
 - Pydantic
+- PostgreSQL
 
 ---
 
-# FastAPI Foundation
+## FastAPI Foundation
 
 Actualmente la aplicación dispone de:
 
@@ -71,249 +74,231 @@ Actualmente la aplicación dispone de:
 ✅ Uvicorn  
 ✅ Swagger  
 ✅ OpenAPI  
-✅ Routing Foundation  
 ✅ SQLAlchemy  
-✅ PostgreSQL Integration
+✅ PostgreSQL Integration  
+✅ API Platform
 
 ---
 
-# Endpoints Disponibles
+## Dominios Implementados
 
-## Foundation
+### Identity & Access Management
 
-- GET /health
-- GET /risk
-- GET /compliance
-- GET /audit
-- GET /dashboard
+✅ Users  
+✅ Roles  
+✅ Permissions  
+✅ Role Permissions  
+✅ User Permissions
 
-## Identity & Access Management
+### Authentication
 
-- GET /users
-- GET /roles
-- GET /permissions
-- GET /role-permissions
-- GET /user-permissions
-
-## Authentication
-
-- GET /sessions
-- GET /login-events
-- GET /password-policies
-- GET /mfa-methods
-
-## Security Operations
-
-- GET /security-incidents
-- GET /incident-responses
-
-## Threat Intelligence
-
-- GET /threat-classifications
-
-## Security Analytics
-
-- GET /security-metrics
-
-## Security Governance
-
-- GET /security-controls
-- GET /control-effectiveness
-- GET /control-tests
-
-## Compliance
-
-- GET /security-policies
-- GET /policy-exceptions
-- GET /compliance-metrics
-- GET /compliance-scoring-model
-
-## Audit
-
-- GET /audit-events
-- GET /audit-evidence
-- GET /audit-findings
-
-## Remediation
-
-- GET /finding-remediations
-- GET /remediation-plans
-- GET /remediation-tasks
-- GET /remediation-tracking
-- GET /remediation-closures
-- GET /closure-validations
-
----
-
-# Capacidades GRC Implementadas
-
-## Identity & Access Management
-
-- Users
-- Roles
-- Permissions
-- User Permissions
-- Role Permissions
-- Sessions
-- Login Events
-- Password Policies
-- MFA Methods
-
-## Security
+✅ Sessions  
+✅ Login Events  
+✅ Password Policies  
+✅ MFA Methods
 
 ### Security Operations
 
-- Security Incidents
-- Incident Responses
+✅ Security Incidents  
+✅ Incident Responses
 
 ### Threat Intelligence
 
-- Threat Classifications
+✅ Threat Classifications
 
 ### Security Analytics
 
-- Security Metrics
+✅ Security Metrics
 
 ### Governance
 
-- Security Controls
-- Control Effectiveness
-- Control Tests
-
-## Compliance
-
-- Security Policies
-- Policy Exceptions
-- Compliance Metrics
-- Compliance Scoring Model
-
-## Audit
-
-### Audit Events
-
-- Audit Events
-
-### Audit Evidence
-
-- Audit Evidence
-
-### Audit Findings
-
-- Audit Findings
-
-## Remediation Management
-
-- Finding Remediations
-- Remediation Plans
-- Remediation Tasks
-- Remediation Tracking
-- Remediation Closures
-- Closure Validations
-
----
-
-# Estado Actual del Desarrollo API
-
-## APIs completadas y validadas
-
-API028–API148 ✅
-
-### IAM
-
-- Users
-- Roles
-- Permissions
-- Role Permissions
-- User Permissions
-- Sessions
-- Login Events
-- Password Policies
-- MFA Methods
-
-### Security
-
-- Security Incidents
-- Incident Responses
-- Threat Classifications
-- Security Metrics
-- Security Controls
-- Control Effectiveness
-- Control Tests
+✅ Security Controls  
+✅ Control Effectiveness  
+✅ Control Tests  
+✅ Control Scoring Model
 
 ### Compliance
 
-- Security Policies
-- Policy Exceptions
-- Compliance Metrics
-- Compliance Scoring Model
+✅ Security Policies  
+✅ Policy Exceptions  
+✅ Compliance Metrics  
+✅ Compliance Scoring Model
 
 ### Audit
 
-- Audit Events
-- Audit Evidence
-- Audit Findings
+✅ Audit Events  
+✅ Audit Evidence  
+✅ Evidence Reviews  
+✅ Audit Findings
 
 ### Remediation
 
-- Finding Remediations
-- Remediation Plans
-- Remediation Tasks
-- Remediation Tracking
-- Remediation Closures
-- Closure Validations
+✅ Finding Remediations  
+✅ Remediation Plans  
+✅ Remediation Tasks  
+✅ Remediation Tracking  
+✅ Remediation Closures  
+✅ Closure Validations  
+✅ Validation Approvals
+
+### Audit Readiness
+
+✅ Audit Readiness  
+✅ Audit Readiness Model  
+✅ Readiness Reviews
+
+### Risk Management
+
+✅ Risk Register  
+✅ Risk Assessments  
+✅ Risk Reviews  
+✅ Risk Owners  
+✅ Risk Mitigations  
+✅ Risk Escalations  
+✅ Risk Scoring Model
+
+### Access Reviews
+
+✅ Access Review Campaigns  
+✅ Access Review Items
+
+### Segregation of Duties (SoD)
+
+✅ SoD Rules  
+✅ SoD Violations
+
+### Exception Management
+
+✅ Exception Requests  
+✅ Exception Approvals
+
+### Executive Analytics
+
+✅ Executive Metrics  
+✅ Executive KPI Model  
+✅ Dashboard Snapshots
 
 ---
 
-# Roadmap
+## Estado Actual del Desarrollo API
 
-## Estado actual
+### APIs completadas y validadas
 
-API028–API148 ✅
+API028–API236 ✅
 
-## En progreso
+### Cobertura actual
 
-API149–API152
+✅ Más de 50 entidades de negocio
 
-Validation Approvals
+✅ Más de 60 tablas PostgreSQL
 
-## Próximas entidades detectadas
+✅ Routers FastAPI
 
-- Validation Approvals
-- Audit Readiness
-- Audit Readiness Model
-- Evidence Reviews
+✅ Services SQLAlchemy
+
+✅ Swagger/OpenAPI
+
+✅ Validación PostgreSQL
 
 ---
 
-# Estado General
+## Arquitectura
 
-✅ PostgreSQL  
-✅ pgTAP  
-✅ pg_prove  
-✅ Docker  
-✅ GitHub Actions  
-✅ Business Platform  
-✅ Logistics Platform  
-✅ Monitoring Platform  
-✅ Security Platform  
-✅ Governance Platform  
-✅ Risk Platform  
-✅ Compliance Platform  
-✅ Audit Platform  
-✅ Remediation Platform  
-✅ Analytics Engines  
-✅ V450  
-✅ Python  
-✅ FastAPI  
-✅ Swagger  
-✅ API001–API148  
+Frontend / Apps
+        ↓
+FastAPI
+        ↓
+Application Services
+        ↓
+SQLAlchemy
+        ↓
+PostgreSQL
+        ↓
+Analytics Engines
+        ↓
+Executive Reporting
+
+---
+
+## Executive Platform
+
+### Motores implementados
+
+✅ Risk Scoring Engine
+
+✅ Control Effectiveness Engine
+
+✅ Compliance Scoring Engine
+
+✅ Audit Readiness Engine
+
+✅ Executive KPI Engine
+
+### APIs Analíticas
+
+✅ Risk Scoring Model
+
+✅ Control Scoring Model
+
+✅ Compliance Scoring Model
+
+✅ Executive KPI Model
+
+✅ Executive Metrics
+
+✅ Dashboard Snapshots
+
+---
+
+## Roadmap
+
+### Estado actual
+
+API028–API236 ✅
+
+### Próxima fase
+
+- Pydantic Schemas
+- CRUD Completo
+- Search & Filtering
+- Pagination
+- Executive Dashboards
+- Metadata Driven UI
+- Frontend Platform
+
+---
+
+## Estado General
+
+✅ PostgreSQL
+
+✅ pgTAP
+
+✅ pg_prove
+
+✅ Docker
+
+✅ GitHub Actions
+
+✅ FastAPI
+
+✅ SQLAlchemy
+
+✅ Swagger
+
+✅ OpenAPI
+
+✅ V450
+
+✅ API001–API236
+
 ✅ PASS
 
 ---
 
-# Objetivo
+## Objetivo
 
-Construir una plataforma GRC completa que integre:
+Construir una plataforma GRC empresarial capaz de soportar múltiples aplicaciones mediante un modelo canónico compartido de:
 
 - Governance
 - Risk
@@ -321,7 +306,8 @@ Construir una plataforma GRC completa que integre:
 - Audit
 - Security
 - Analytics
-- APIs
 - Executive Reporting
+- API Platform
+- Dashboard Platform
 
-sobre una arquitectura moderna basada en PostgreSQL y FastAPI.
+sobre una arquitectura moderna basada en PostgreSQL, SQLAlchemy y FastAPI.
