@@ -1,6 +1,8 @@
 from fastapi import APIRouter
  
+from app.schemas.permission import PermissionResponse
 from app.services.permission_service import get_permissions
+ 
  
 router = APIRouter(
     prefix="/permissions",
@@ -8,6 +10,9 @@ router = APIRouter(
 )
  
  
-@router.get("/")
+@router.get(
+    "/",
+    response_model=list[PermissionResponse]
+)
 def permissions():
     return get_permissions()

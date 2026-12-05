@@ -1,6 +1,8 @@
 from fastapi import APIRouter
  
+from app.schemas.user import UserResponse
 from app.services.user_service import get_users
+ 
  
 router = APIRouter(
     prefix="/users",
@@ -8,6 +10,9 @@ router = APIRouter(
 )
  
  
-@router.get("/")
+@router.get(
+    "/",
+    response_model=list[UserResponse]
+)
 def users():
     return get_users()
