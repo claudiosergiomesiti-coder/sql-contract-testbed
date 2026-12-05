@@ -4,6 +4,9 @@ from app.routers import (
     access_review_campaigns,
     access_review_items, 
     control_scoring_model,
+    dashboard_snapshots,
+    executive_kpi_model,
+    executive_metrics,
     sod_rules,
     sod_violations,
     audit,
@@ -164,6 +167,13 @@ app.include_router(sod_rules.router)
 app.include_router(sod_violations.router)
 
 app.include_router(control_scoring_model.router)
+
+app.include_router(executive_metrics.router)
+
+app.include_router(executive_kpi_model.router)
+
+app.include_router(dashboard_snapshots.router)
+
 
 app.include_router(database.router)
  
