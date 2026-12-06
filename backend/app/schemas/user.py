@@ -28,3 +28,12 @@ class UserUpdate(BaseModel):
     username: str | None = None
     email: str | None = None
     role_id: int | None = None
+
+from app.schemas.pagination_base import PaginationMetadata
+ 
+ 
+class PaginatedUsersResponse(
+    PaginationMetadata
+):
+ 
+    items: list[UserResponse]

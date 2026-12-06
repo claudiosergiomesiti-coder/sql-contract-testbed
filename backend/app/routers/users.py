@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 from fastapi import HTTPException
+from fastapi import Query
  
 from app.schemas.user import UserCreate
 from app.schemas.user import UserResponse
@@ -10,23 +11,36 @@ from app.services.user_service import delete_user
 from app.services.user_service import get_user_by_id
 from app.services.user_service import get_users
 from app.services.user_service import update_user
- 
+from app.schemas.user import PaginatedUsersResponse
+
  
 router = APIRouter(
     prefix="/users",
     tags=["users"]
 )
  
- 
+
+
 @router.get(
     "/",
-    response_model=list[UserResponse]
+    response_model=PaginatedUsersResponse
+ 
 )
-def users():
- 
-    return get_users()
- 
- 
+def users(
+    page: int = Query(1, ge=1),
+    size: int = Query(50, ge=1, le=100),
+    search: str | None = None,
+    sort: str = "id"
+):
+
+    return get_users(
+        page=page,
+        size=size,
+        search=search,
+        sort=sort
+    ) 
+
+
 @router.get(
     "/{user_id}",
     response_model=UserResponse

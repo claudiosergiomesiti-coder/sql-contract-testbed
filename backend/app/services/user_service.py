@@ -2,13 +2,49 @@ from sqlalchemy import text
  
 from app.database import engine
  
- 
-def get_users():
- 
+def get_users(
+    page=1,
+    size=50,
+    search=None,
+    sort="id"
+):
+
+    offset = (page - 1) * size
+
+    allowed_sorts = {
+        "id": "id",
+        "username": "username",
+        "email": "email",
+        "created_at": "created_at"
+    }
+
+    order_by = allowed_sorts.get(
+        sort,
+        "id"
+    )
+
     with engine.connect() as connection:
- 
-        result = connection.execute(
+
+        count_result = connection.execute(
             text("""
+                select count(*)
+                from users
+                where
+                    (
+                        :search is null
+                        or username ilike '%' || :search || '%'
+                        or email ilike '%' || :search || '%'
+                    )
+            """),
+            {
+                "search": search
+            }
+        )
+
+        total = count_result.scalar()
+
+        result = connection.execute(
+            text(f"""
                 select
                     id,
                     username,
@@ -16,11 +52,24 @@ def get_users():
                     role_id,
                     created_at
                 from users
-                order by id
-            """)
+                where
+                    (
+                        :search is null
+                        or username ilike '%' || :search || '%'
+                        or email ilike '%' || :search || '%'
+                    )
+                order by {order_by}
+                limit :size
+                offset :offset
+            """),
+            {
+                "search": search,
+                "size": size,
+                "offset": offset
+            }
         )
- 
-        return [
+
+        items = [
             {
                 "id": row.id,
                 "username": row.username,
@@ -30,6 +79,13 @@ def get_users():
             }
             for row in result
         ]
+
+        return {
+            "page": page,
+            "size": size,
+            "total": total,
+            "items": items
+        }
  
  
 def get_user_by_id(user_id):
