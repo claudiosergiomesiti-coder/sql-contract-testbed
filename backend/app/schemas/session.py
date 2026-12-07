@@ -1,11 +1,17 @@
+from datetime import datetime
+ 
 from pydantic import BaseModel
+ 
+from app.schemas.pagination_base import PaginationMetadata
  
  
 class SessionResponse(BaseModel):
  
     id: int
-    session_token: str
     user_id: int
+    session_token: str
+    created_at: datetime
+    expires_at: datetime | None = None
  
     class Config:
  
@@ -14,11 +20,18 @@ class SessionResponse(BaseModel):
  
 class SessionCreate(BaseModel):
  
-    session_token: str
     user_id: int
+    session_token: str
  
  
 class SessionUpdate(BaseModel):
  
-    session_token: str | None = None
     user_id: int | None = None
+    session_token: str | None = None
+ 
+ 
+class PaginatedSessionsResponse(
+    PaginationMetadata
+):
+ 
+    items: list[SessionResponse]

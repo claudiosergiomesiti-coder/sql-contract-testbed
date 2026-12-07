@@ -1,9 +1,12 @@
 from fastapi import APIRouter
+from fastapi import Query
  
 from app.schemas.session import (
-    SessionResponse,
-    SessionCreate,
-    SessionUpdate
+    PaginatedSessionsResponse
+)
+ 
+from app.services.session_service import (
+    get_sessions
 )
  
 router = APIRouter(
@@ -14,44 +17,18 @@ router = APIRouter(
  
 @router.get(
     "/",
-    response_model=list[SessionResponse]
+    response_model=PaginatedSessionsResponse
 )
-def get_all():
-    return []
- 
- 
-@router.get(
-    "/{item_id}",
-    response_model=SessionResponse
-)
-def get_by_id(item_id: int):
-    return {}
- 
- 
-@router.post(
-    "/",
-    response_model=SessionResponse
-)
-def create(item: SessionCreate):
-    return item
- 
- 
-@router.put(
-    "/{item_id}",
-    response_model=SessionResponse
-)
-def update(
-    item_id: int,
-    item: SessionUpdate
+def get_all(
+    page: int = Query(1, ge=1),
+    size: int = Query(50, ge=1, le=100),
+    search: str | None = None,
+    sort: str = "id"
 ):
-    return item
  
- 
-@router.delete(
-    "/{item_id}"
-)
-def delete(item_id: int):
-    return {
-        "deleted": True,
-        "id": item_id
-    }
+    return get_sessions(
+        page=page,
+        size=size,
+        search=search,
+        sort=sort
+    )
