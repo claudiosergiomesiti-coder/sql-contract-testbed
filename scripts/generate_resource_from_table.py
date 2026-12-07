@@ -342,12 +342,32 @@ print()
 print("ADD TO MAIN.PY")
 print()
  
-print(
-    f"IMPORT -> {table_name},"
+import_line = f"    {table_name},"
+ 
+router_line = (
+    f"app.include_router({table_name}.router)"
 )
  
+print(import_line)
+print(router_line)
+ 
+registration_path = Path(
+    "backend/generated_router_registration.txt"
+)
+ 
+registration_path.write_text(
+    (
+        f"IMPORT:\n"
+        f"{import_line}\n\n"
+        f"ROUTER:\n"
+        f"{router_line}\n"
+    ),
+    encoding="utf-8"
+)
+ 
+print()
 print(
-    f"ROUTER -> app.include_router({table_name}.router)"
+    f"Registration file: {registration_path}"
 )
  
 print()

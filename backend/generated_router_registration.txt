@@ -1,0 +1,5 @@
+IMPORT:
+    carriers,
+
+ROUTER:
+app.include_router(carriers.router)
