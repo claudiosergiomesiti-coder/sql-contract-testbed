@@ -109,28 +109,76 @@ schema_path.write_text(
 # SERVICE
 #
  
-service_content = f'''
+service_content = f"""
 from sqlalchemy import text
- 
+
 from app.database import engine
- 
- 
+
+
 def get_{table_name}(
     page=1,
     size=50,
     search=None,
     sort="id"
 ):
- 
+
     offset = (page - 1) * size
- 
-    return {{
-        "page": page,
-        "size": size,
-        "total": 0,
-        "items": []
+
+    allowed_sorts = {{
+"""
+
+for column in columns:
+    service_content += (
+        f'        "{column.column_name}": "{column.column_name}",\n'
+    )
+
+service_content += f"""
     }}
-'''
+
+    order_by = allowed_sorts.get(
+        sort,
+        "id"
+    )
+
+    with engine.connect() as connection:
+
+        count_result = connection.execute(
+            text(
+                "select count(*) from {table_name}"
+            )
+        )
+
+        total = count_result.scalar()
+
+        result = connection.execute(
+            text(
+                f'''
+                select *
+                from {table_name}
+                order by {{order_by}}
+                limit :size
+                offset :offset
+                '''
+            ),
+            {{
+                "size": size,
+                "offset": offset
+            }}
+        )
+
+        items = [
+            dict(row._mapping)
+            for row in result
+        ]
+
+        return {{
+            "page": page,
+            "size": size,
+            "total": total,
+            "items": items
+        }}
+"""
+ 
  
 service_path = (
     Path("backend/app/services")
