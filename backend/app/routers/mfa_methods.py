@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from fastapi import Query
  
 from app.schemas.mfa_method import (
-    PaginatedMFAMethodsResponse
+    PaginatedMfaMethodResponse
 )
  
 from app.services.mfa_method_service import (
@@ -10,16 +10,16 @@ from app.services.mfa_method_service import (
 )
  
 router = APIRouter(
-    prefix="/mfa-methods",
-    tags=["mfa-methods"]
+    prefix="/mfa_methods",
+    tags=["mfa_methods"]
 )
  
  
 @router.get(
     "/",
-    response_model=PaginatedMFAMethodsResponse
+    response_model=PaginatedMfaMethodResponse
 )
-def mfa_methods(
+def get_all(
     page: int = Query(1, ge=1),
     size: int = Query(50, ge=1, le=100),
     search: str | None = None,

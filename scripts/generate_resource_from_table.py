@@ -1,4 +1,5 @@
 import sys
+import re
 from pathlib import Path
  
 sys.path.append(
@@ -32,11 +33,13 @@ if len(sys.argv) != 3:
 table_name = sys.argv[1]
 entity_name = sys.argv[2]
  
-schema_file_name = (
-    entity_name[0].lower()
-    + entity_name[1:]
-)
  
+ 
+schema_file_name = re.sub(
+    r"(?<!^)(?=[A-Z])",
+    "_",
+    entity_name
+).lower()
  
 with engine.connect() as connection:
  
@@ -55,6 +58,39 @@ with engine.connect() as connection:
     )
  
     columns = list(result)
+
+search_columns = []
+ 
+for column in columns:
+ 
+    if column.data_type in [
+        "text",
+        "character varying"
+    ]:
+ 
+        search_columns.append(
+            column.column_name
+        )
+ 
+print()
+print("SEARCH COLUMNS")
+print(search_columns)
+
+search_columns = []
+ 
+for column in columns:
+ 
+    if column.data_type in [
+        "text",
+        "character varying"
+    ]:
+ 
+        search_columns.append(
+            column.column_name
+        )
+print()
+print("SEARCHABLE COLUMNS")
+print(search_columns)
  
 #
 # SCHEMA
