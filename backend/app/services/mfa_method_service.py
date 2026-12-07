@@ -12,14 +12,6 @@ def get_mfa_methods(
 
     offset = (page - 1) * size
 
-    allowed_sorts = {
-        "id": "id",
-        "user_id": "user_id",
-        "method_type": "method_type",
-        "is_enabled": "is_enabled",
-        "created_at": "created_at",
-
-    }
 
     order_by = allowed_sorts.get(
         sort,

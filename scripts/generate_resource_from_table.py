@@ -59,6 +59,30 @@ with engine.connect() as connection:
  
     columns = list(result)
 
+sortable_columns = []
+ 
+for column in columns:
+ 
+    sortable_columns.append(
+        column.column_name
+    )
+ 
+print()
+print("SORTABLE COLUMNS")
+print(sortable_columns)
+
+allowed_sorts_lines = []
+ 
+for column in sortable_columns:
+ 
+    allowed_sorts_lines.append(
+        f'        "{column}": "{column}"'
+    )
+ 
+allowed_sorts_text = ",\n".join(
+    allowed_sorts_lines
+)
+
 search_columns = []
  
 for column in columns:
@@ -114,6 +138,53 @@ for column in columns:
         f"    {column.column_name}: "
         f"{TYPE_MAP.get(column.data_type, 'str')}"
     )
+
+schema_lines.extend(
+    [
+        "",
+        "",
+        f"class {entity_name}Create(BaseModel):",
+        ""
+    ]
+)
+ 
+for column in columns:
+ 
+    if column.column_name == "id":
+        continue
+ 
+    py_type = TYPE_MAP.get(
+        column.data_type,
+        "str"
+    )
+ 
+    schema_lines.append(
+        f"    {column.column_name}: {py_type}"
+    )
+ 
+schema_lines.extend(
+    [
+        "",
+        "",
+        f"class {entity_name}Update(BaseModel):",
+        ""
+    ]
+)
+ 
+for column in columns:
+ 
+    if column.column_name == "id":
+        continue
+ 
+    py_type = TYPE_MAP.get(
+        column.data_type,
+        "str"
+    )
+ 
+    schema_lines.append(
+        f"    {column.column_name}: {py_type} | None = None"
+    )
+ 
  
 schema_lines.extend(
     [
@@ -160,16 +231,6 @@ def get_{table_name}(
 
     offset = (page - 1) * size
 
-    allowed_sorts = {{
-"""
-
-for column in columns:
-    service_content += (
-        f'        "{column.column_name}": "{column.column_name}",\n'
-    )
-
-service_content += f"""
-    }}
 
     order_by = allowed_sorts.get(
         sort,
@@ -275,6 +336,18 @@ router_path = (
 router_path.write_text(
     router_content.strip(),
     encoding="utf-8"
+)
+
+print()
+print("ADD TO MAIN.PY")
+print()
+ 
+print(
+    f"IMPORT -> {table_name},"
+)
+ 
+print(
+    f"ROUTER -> app.include_router({table_name}.router)"
 )
  
 print()

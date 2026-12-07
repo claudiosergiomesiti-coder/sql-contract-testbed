@@ -12,12 +12,6 @@ def get_carriers(
 
     offset = (page - 1) * size
 
-    allowed_sorts = {
-        "id": "id",
-        "name": "name",
-        "contact_email": "contact_email",
-
-    }
 
     order_by = allowed_sorts.get(
         sort,
