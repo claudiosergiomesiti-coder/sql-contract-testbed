@@ -1,0 +1,200 @@
+import sys
+from pathlib import Path
+ 
+sys.path.append(
+    str(
+        Path(__file__).resolve().parent.parent
+        / "backend"
+    )
+)
+ 
+from sqlalchemy import text
+from app.database import engine
+ 
+ 
+TYPE_MAP = {
+    "integer": "int",
+    "text": "str",
+    "boolean": "bool",
+    "timestamp without time zone": "datetime"
+}
+ 
+ 
+if len(sys.argv) != 3:
+ 
+    print(
+        "Uso: python generate_resource_from_table.py table_name EntityName"
+    )
+ 
+    sys.exit(1)
+ 
+ 
+table_name = sys.argv[1]
+entity_name = sys.argv[2]
+ 
+schema_file_name = (
+    entity_name[0].lower()
+    + entity_name[1:]
+)
+ 
+ 
+with engine.connect() as connection:
+ 
+    result = connection.execute(
+        text("""
+            select
+                column_name,
+                data_type
+            from information_schema.columns
+            where table_name = :table_name
+            order by ordinal_position
+        """),
+        {
+            "table_name": table_name
+        }
+    )
+ 
+    columns = list(result)
+ 
+#
+# SCHEMA
+#
+ 
+schema_lines = [
+    "from datetime import datetime",
+    "",
+    "from pydantic import BaseModel",
+    "",
+    "from app.schemas.pagination_base import PaginationMetadata",
+    "",
+    "",
+    f"class {entity_name}Response(BaseModel):",
+    ""
+]
+ 
+for column in columns:
+ 
+    schema_lines.append(
+        f"    {column.column_name}: "
+        f"{TYPE_MAP.get(column.data_type, 'str')}"
+    )
+ 
+schema_lines.extend(
+    [
+        "",
+        "    class Config:",
+        "",
+        "        from_attributes = True",
+        "",
+        "",
+        f"class Paginated{entity_name}Response(",
+        "    PaginationMetadata",
+        "):",
+        "",
+        f"    items: list[{entity_name}Response]"
+    ]
+)
+ 
+schema_path = (
+    Path("backend/app/schemas")
+    / f"{schema_file_name}.py"
+)
+ 
+schema_path.write_text(
+    "\n".join(schema_lines),
+    encoding="utf-8"
+)
+ 
+#
+# SERVICE
+#
+ 
+service_content = f'''
+from sqlalchemy import text
+ 
+from app.database import engine
+ 
+ 
+def get_{table_name}(
+    page=1,
+    size=50,
+    search=None,
+    sort="id"
+):
+ 
+    offset = (page - 1) * size
+ 
+    return {{
+        "page": page,
+        "size": size,
+        "total": 0,
+        "items": []
+    }}
+'''
+ 
+service_path = (
+    Path("backend/app/services")
+    / f"{schema_file_name}_service.py"
+)
+ 
+service_path.write_text(
+    service_content.strip(),
+    encoding="utf-8"
+)
+ 
+#
+# ROUTER
+#
+ 
+router_content = f'''
+from fastapi import APIRouter
+from fastapi import Query
+ 
+from app.schemas.{schema_file_name} import (
+    Paginated{entity_name}Response
+)
+ 
+from app.services.{schema_file_name}_service import (
+    get_{table_name}
+)
+ 
+router = APIRouter(
+    prefix="/{table_name}",
+    tags=["{table_name}"]
+)
+ 
+ 
+@router.get(
+    "/",
+    response_model=Paginated{entity_name}Response
+)
+def get_all(
+    page: int = Query(1, ge=1),
+    size: int = Query(50, ge=1, le=100),
+    search: str | None = None,
+    sort: str = "id"
+):
+ 
+    return get_{table_name}(
+        page=page,
+        size=size,
+        search=search,
+        sort=sort
+    )
+'''
+ 
+router_path = (
+    Path("backend/app/routers")
+    / f"{table_name}.py"
+)
+ 
+router_path.write_text(
+    router_content.strip(),
+    encoding="utf-8"
+)
+ 
+print()
+print("GENERATED:")
+print(schema_path)
+print(service_path)
+print(router_path)
