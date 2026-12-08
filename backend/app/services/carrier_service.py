@@ -3,6 +3,13 @@ from sqlalchemy import text
 from app.database import engine
 
 
+allowed_sorts = {
+    "id": "id",
+    "name": "name",
+    "contact_email": "contact_email",
+}
+
+
 def get_carriers(
     page=1,
     size=50,
@@ -12,36 +19,21 @@ def get_carriers(
 
     offset = (page - 1) * size
 
-
-    order_by = allowed_sorts.get(
-        sort,
-        "id"
-    )
+    order_by = allowed_sorts.get(sort, "id")
 
     with engine.connect() as connection:
 
         count_result = connection.execute(
-            text(
-                "select count(*) from carriers"
-            )
+            text("select count(*) from carriers")
         )
 
         total = count_result.scalar()
 
         result = connection.execute(
             text(
-                f'''
-                select *
-                from carriers
-                order by {order_by}
-                limit :size
-                offset :offset
-                '''
+                f"""select * from carriers order by {order_by} limit :size offset :offset"""
             ),
-            {
-                "size": size,
-                "offset": offset
-            }
+            {"size": size, "offset": offset}
         )
 
         items = [
@@ -55,3 +47,49 @@ def get_carriers(
             "total": total,
             "items": items
         }
+
+
+def get_carrier_by_id(
+    item_id
+):
+
+    with engine.connect() as connection:
+
+        result = connection.execute(
+            text(
+                """
+select *
+from carriers
+where id = :id
+"""
+            ),
+            {"id": item_id}
+        )
+
+        row = result.first()
+
+        if row:
+            return dict(row._mapping)
+
+        return None
+
+
+def delete_carrier(
+    item_id
+):
+
+    with engine.connect() as connection:
+
+        connection.execute(
+            text(
+                """
+delete from carriers
+where id = :id
+"""
+            ),
+            {"id": item_id}
+        )
+
+        connection.commit()
+
+        return {"deleted": True, "id": item_id}

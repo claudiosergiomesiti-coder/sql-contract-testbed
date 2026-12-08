@@ -1,0 +1,507 @@
+import sys
+import re
+from pathlib import Path
+ 
+sys.path.append(
+    str(
+        Path(__file__).resolve().parent.parent
+        / "backend"
+    )
+)
+ 
+from sqlalchemy import text
+from app.database import engine
+ 
+ 
+TYPE_MAP = {
+    "integer": "int",
+    "text": "str",
+    "boolean": "bool",
+    "timestamp without time zone": "datetime"
+}
+ 
+ 
+if len(sys.argv) != 3:
+ 
+    print(
+        "Uso: python generate_resource_from_table.py table_name EntityName"
+    )
+ 
+    sys.exit(1)
+ 
+ 
+table_name = sys.argv[1]
+entity_name = sys.argv[2]
+ 
+ 
+ 
+schema_file_name = re.sub(
+    r"(?<!^)(?=[A-Z])",
+    "_",
+    entity_name
+).lower()
+ 
+with engine.connect() as connection:
+ 
+    result = connection.execute(
+        text("""
+            select
+                column_name,
+                data_type
+            from information_schema.columns
+            where table_name = :table_name
+            order by ordinal_position
+        """),
+        {
+            "table_name": table_name
+        }
+    )
+ 
+    columns = list(result)
+
+sortable_columns = []
+ 
+for column in columns:
+ 
+    sortable_columns.append(
+        column.column_name
+    )
+ 
+print()
+print("SORTABLE COLUMNS")
+print(sortable_columns)
+
+allowed_sorts_lines = []
+ 
+for column in sortable_columns:
+ 
+    allowed_sorts_lines.append(
+        f'        "{column}": "{column}"'
+    )
+ 
+allowed_sorts_text = ",\n".join(
+    allowed_sorts_lines
+)
+
+search_columns = []
+ 
+for column in columns:
+ 
+    if column.data_type in [
+        "text",
+        "character varying"
+    ]:
+ 
+        search_columns.append(
+            column.column_name
+        )
+ 
+print()
+print("SEARCH COLUMNS")
+print(search_columns)
+
+search_columns = []
+ 
+for column in columns:
+ 
+    if column.data_type in [
+        "text",
+        "character varying"
+    ]:
+ 
+        search_columns.append(
+            column.column_name
+        )
+print()
+print("SEARCHABLE COLUMNS")
+print(search_columns)
+ 
+#
+# SCHEMA
+#
+ 
+schema_lines = [
+    "from datetime import datetime",
+    "",
+    "from pydantic import BaseModel",
+    "",
+    "from app.schemas.pagination_base import PaginationMetadata",
+    "",
+    "",
+    f"class {entity_name}Response(BaseModel):",
+    ""
+]
+ 
+for column in columns:
+ 
+    schema_lines.append(
+        f"    {column.column_name}: "
+        f"{TYPE_MAP.get(column.data_type, 'str')}"
+    )
+
+schema_lines.extend(
+    [
+        "",
+        "",
+        f"class {entity_name}Create(BaseModel):",
+        ""
+    ]
+)
+ 
+for column in columns:
+ 
+    if column.column_name == "id":
+        continue
+ 
+    py_type = TYPE_MAP.get(
+        column.data_type,
+        "str"
+    )
+ 
+    schema_lines.append(
+        f"    {column.column_name}: {py_type}"
+    )
+ 
+schema_lines.extend(
+    [
+        "",
+        "",
+        f"class {entity_name}Update(BaseModel):",
+        ""
+    ]
+)
+ 
+for column in columns:
+ 
+    if column.column_name == "id":
+        continue
+ 
+    py_type = TYPE_MAP.get(
+        column.data_type,
+        "str"
+    )
+ 
+    schema_lines.append(
+        f"    {column.column_name}: {py_type} | None = None"
+    )
+ 
+ 
+schema_lines.extend(
+    [
+        "",
+        "    class Config:",
+        "",
+        "        from_attributes = True",
+        "",
+        "",
+        f"class Paginated{entity_name}Response(",
+        "    PaginationMetadata",
+        "):",
+        "",
+        f"    items: list[{entity_name}Response]"
+    ]
+)
+ 
+schema_path = (
+    Path("backend/app/schemas")
+    / f"{schema_file_name}.py"
+)
+ 
+schema_path.write_text(
+    "\n".join(schema_lines),
+    encoding="utf-8"
+)
+ 
+#
+# SERVICE
+#
+ 
+non_id_columns = []
+ 
+for column in columns:
+ 
+    if column.column_name != "id":
+ 
+        non_id_columns.append(
+            column.column_name
+        )
+
+insert_columns = ",\n        ".join(
+    non_id_columns
+)
+ 
+insert_values = ",\n        ".join(
+    [
+        f":{column}"
+        for column in non_id_columns
+    ]
+)
+ 
+update_set = ",\n        ".join(
+    [
+        f"{column} = :{column}"
+        for column in non_id_columns
+    ]
+)
+
+select_by_id_sql = f"""
+select *
+from {table_name}
+where id = :id
+"""
+ 
+insert_sql = f"""
+insert into {table_name}
+(
+        {insert_columns}
+)
+values
+(
+        {insert_values}
+)
+returning id
+"""
+ 
+update_sql = f"""
+update {table_name}
+set
+        {update_set}
+where id = :id
+"""
+ 
+delete_sql = f"""
+delete from {table_name}
+where id = :id
+"""
+print()
+print("SELECT BY ID")
+print(select_by_id_sql)
+ 
+print()
+print("INSERT SQL")
+print(insert_sql)
+ 
+print()
+print("UPDATE SQL")
+print(update_sql)
+ 
+print()
+print("DELETE SQL")
+print(delete_sql)
+
+print()
+print("INSERT COLUMNS")
+print(insert_columns)
+ 
+print()
+print("UPDATE SET")
+print(update_set)
+
+service_content = f"""
+from sqlalchemy import text
+
+from app.database import engine
+
+
+def get_{table_name}(
+    page=1,
+    size=50,
+    search=None,
+    sort="id"
+):
+
+    offset = (page - 1) * size
+
+
+    order_by = allowed_sorts.get(
+        sort,
+        "id"
+    )
+
+    with engine.connect() as connection:
+
+        count_result = connection.execute(
+            text(
+                "select count(*) from {table_name}"
+            )
+        )
+
+        total = count_result.scalar()
+
+        result = connection.execute(
+            text(
+                f'''
+                select *
+                from {table_name}
+                order by {{order_by}}
+                limit :size
+                offset :offset
+                '''
+            ),
+            {{
+                "size": size,
+                "offset": offset
+            }}
+        )
+
+        items = [
+            dict(row._mapping)
+            for row in result
+        ]
+
+        return {{
+            "page": page,
+            "size": size,
+            "total": total,
+            "items": items
+        }}
+"""
+ def get_{table_name[:-1]}_by_id(
+    item_id
+):
+ 
+    with engine.connect() as connection:
+ 
+        result = connection.execute(
+            text(
+                '''
+{select_by_id_sql}
+                '''
+            ),
+            {{
+                "id": item_id
+            }}
+        )
+ 
+        row = result.first()
+ 
+        if row:
+ 
+            return dict(
+                row._mapping
+            )
+ 
+        return None
+
+def delete_{table_name[:-1]}(
+    item_id
+):
+ 
+    with engine.connect() as connection:
+ 
+        connection.execute(
+            text(
+                '''
+{delete_sql}
+                '''
+            ),
+            {{
+                "id": item_id
+            }}
+        )
+ 
+        connection.commit()
+ 
+        return {{
+            "deleted": True,
+            "id": item_id
+        }}
+ 
+service_path = (
+    Path("backend/app/services")
+    / f"{schema_file_name}_service.py"
+)
+ 
+service_path.write_text(
+    service_content.strip(),
+    encoding="utf-8"
+)
+ 
+#
+# ROUTER
+#
+ 
+router_content = f'''
+from fastapi import APIRouter
+from fastapi import Query
+ 
+from app.schemas.{schema_file_name} import (
+    Paginated{entity_name}Response
+)
+ 
+from app.services.{schema_file_name}_service import (
+    get_{table_name}
+)
+ 
+router = APIRouter(
+    prefix="/{table_name}",
+    tags=["{table_name}"]
+)
+ 
+ 
+@router.get(
+    "/",
+    response_model=Paginated{entity_name}Response
+)
+def get_all(
+    page: int = Query(1, ge=1),
+    size: int = Query(50, ge=1, le=100),
+    search: str | None = None,
+    sort: str = "id"
+):
+ 
+    return get_{table_name}(
+        page=page,
+        size=size,
+        search=search,
+        sort=sort
+    )
+'''
+ 
+router_path = (
+    Path("backend/app/routers")
+    / f"{table_name}.py"
+)
+ 
+router_path.write_text(
+    router_content.strip(),
+    encoding="utf-8"
+)
+
+print()
+print("ADD TO MAIN.PY")
+print()
+ 
+import_line = f"    {table_name},"
+ 
+router_line = (
+    f"app.include_router({table_name}.router)"
+)
+ 
+print(import_line)
+print(router_line)
+ 
+registration_path = Path(
+    "backend/generated_router_registration.txt"
+)
+ 
+registration_path.write_text(
+    (
+        f"IMPORT:\n"
+        f"{import_line}\n\n"
+        f"ROUTER:\n"
+        f"{router_line}\n"
+    ),
+    encoding="utf-8"
+)
+ 
+print()
+print(
+    f"Registration file: {registration_path}"
+)
+ 
+print()
+print("GENERATED:")
+print(schema_path)
+print(service_path)
+print(router_path)

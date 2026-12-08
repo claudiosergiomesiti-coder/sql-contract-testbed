@@ -297,116 +297,120 @@ print()
 print("UPDATE SET")
 print(update_set)
 
-service_content = f"""
-from sqlalchemy import text
-
-from app.database import engine
-
-
-def get_{table_name}(
-    page=1,
-    size=50,
-    search=None,
-    sort="id"
-):
-
-    offset = (page - 1) * size
-
-
-    order_by = allowed_sorts.get(
-        sort,
-        "id"
+service_lines = []
+ 
+service_lines.extend(
+    [
+        "from sqlalchemy import text",
+        "",
+        "from app.database import engine",
+        "",
+        "",
+        "allowed_sorts = {"
+    ]
+)
+ 
+for column in sortable_columns:
+ 
+    service_lines.append(
+        f'    "{column}": "{column}",'
     )
+ 
+service_lines.extend(
+    [
+        "}",
+        "",
+        "",
+        f"def get_{table_name}(",
+        "    page=1,",
+        "    size=50,",
+        "    search=None,",
+        '    sort="id"',
+        "):",
+        "",
+        "    offset = (page - 1) * size",
+        "",
+        '    order_by = allowed_sorts.get(sort, "id")',
+        "",
+        "    with engine.connect() as connection:",
+        "",
+        "        count_result = connection.execute(",
+        f'            text("select count(*) from {table_name}")',
+        "        )",
+        "",
+        "        total = count_result.scalar()",
+        "",
+        "        result = connection.execute(",
+        "            text(",
+        f'                f"""'
+        f'select * '
+        f'from {table_name} '
+        f'order by {{order_by}} '
+        f'limit :size '
+        f'offset :offset'
+        f'"""',
+        "            ),",
+        '            {"size": size, "offset": offset}',
+        "        )",
+        "",
+        "        items = [",
+        "            dict(row._mapping)",
+        "            for row in result",
+        "        ]",
+        "",
+        "        return {",
+        '            "page": page,',
+        '            "size": size,',
+        '            "total": total,',
+        '            "items": items',
+        "        }",
+        "",
+        "",
+        f"def get_{table_name[:-1]}_by_id(",
+        "    item_id",
+        "):",
+        "",
+        "    with engine.connect() as connection:",
+        "",
+        "        result = connection.execute(",
+        "            text(",
+        f'                """{select_by_id_sql}"""',
+        "            ),",
+        '            {"id": item_id}',
+        "        )",
+        "",
+        "        row = result.first()",
+        "",
+        "        if row:",
+        "            return dict(row._mapping)",
+        "",
+        "        return None",
+        "",
+        "",
+        f"def delete_{table_name[:-1]}(",
+        "    item_id",
+        "):",
+        "",
+        "    with engine.connect() as connection:",
+        "",
+        "        connection.execute(",
+        "            text(",
+        f'                """{delete_sql}"""',
+        "            ),",
+        '            {"id": item_id}',
+        "        )",
+        "",
+        "        connection.commit()",
+        "",
+        '        return {"deleted": True, "id": item_id}',
+        ""
+    ]
+)
+ 
+service_content = "\n".join(
+    service_lines
+)
 
-    with engine.connect() as connection:
-
-        count_result = connection.execute(
-            text(
-                "select count(*) from {table_name}"
-            )
-        )
-
-        total = count_result.scalar()
-
-        result = connection.execute(
-            text(
-                f'''
-                select *
-                from {table_name}
-                order by {{order_by}}
-                limit :size
-                offset :offset
-                '''
-            ),
-            {{
-                "size": size,
-                "offset": offset
-            }}
-        )
-
-        items = [
-            dict(row._mapping)
-            for row in result
-        ]
-
-        return {{
-            "page": page,
-            "size": size,
-            "total": total,
-            "items": items
-        }}
-"""
- def get_{table_name[:-1]}_by_id(
-    item_id
-):
- 
-    with engine.connect() as connection:
- 
-        result = connection.execute(
-            text(
-                '''
-{select_by_id_sql}
-                '''
-            ),
-            {{
-                "id": item_id
-            }}
-        )
- 
-        row = result.first()
- 
-        if row:
- 
-            return dict(
-                row._mapping
-            )
- 
-        return None
-
-def delete_{table_name[:-1]}(
-    item_id
-):
- 
-    with engine.connect() as connection:
- 
-        connection.execute(
-            text(
-                '''
-{delete_sql}
-                '''
-            ),
-            {{
-                "id": item_id
-            }}
-        )
- 
-        connection.commit()
- 
-        return {{
-            "deleted": True,
-            "id": item_id
-        }}
- 
 service_path = (
     Path("backend/app/services")
     / f"{schema_file_name}_service.py"
