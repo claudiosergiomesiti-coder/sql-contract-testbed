@@ -403,6 +403,30 @@ service_lines.extend(
         "        connection.commit()",
         "",
         '        return {"deleted": True, "id": item_id}',
+        
+        "",
+ 
+        "",
+        "",
+        f"def update_{table_name[:-1]}(",
+        "    item_id,",
+        "    data",
+        "):",
+        "",
+        '    data["id"] = item_id',
+        "",
+        "    with engine.connect() as connection:",
+        "",
+        "        connection.execute(",
+        "            text(",
+        f'                """{update_sql}"""',
+        "            ),",
+        "            data",
+        "        )",
+        "",
+        "        connection.commit()",
+        "",
+        '        return {"updated": True, "id": item_id}',
         ""
     ]
 )

@@ -93,3 +93,31 @@ where id = :id
         connection.commit()
 
         return {"deleted": True, "id": item_id}
+
+
+
+def update_carrier(
+    item_id,
+    data
+):
+
+    data["id"] = item_id
+
+    with engine.connect() as connection:
+
+        connection.execute(
+            text(
+                """
+update carriers
+set
+        name = :name,
+        contact_email = :contact_email
+where id = :id
+"""
+            ),
+            data
+        )
+
+        connection.commit()
+
+        return {"updated": True, "id": item_id}
