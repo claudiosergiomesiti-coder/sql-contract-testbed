@@ -216,6 +216,87 @@ schema_path.write_text(
 # SERVICE
 #
  
+non_id_columns = []
+ 
+for column in columns:
+ 
+    if column.column_name != "id":
+ 
+        non_id_columns.append(
+            column.column_name
+        )
+
+insert_columns = ",\n        ".join(
+    non_id_columns
+)
+ 
+insert_values = ",\n        ".join(
+    [
+        f":{column}"
+        for column in non_id_columns
+    ]
+)
+ 
+update_set = ",\n        ".join(
+    [
+        f"{column} = :{column}"
+        for column in non_id_columns
+    ]
+)
+
+select_by_id_sql = f"""
+select *
+from {table_name}
+where id = :id
+"""
+ 
+insert_sql = f"""
+insert into {table_name}
+(
+        {insert_columns}
+)
+values
+(
+        {insert_values}
+)
+returning id
+"""
+ 
+update_sql = f"""
+update {table_name}
+set
+        {update_set}
+where id = :id
+"""
+ 
+delete_sql = f"""
+delete from {table_name}
+where id = :id
+"""
+print()
+print("SELECT BY ID")
+print(select_by_id_sql)
+ 
+print()
+print("INSERT SQL")
+print(insert_sql)
+ 
+print()
+print("UPDATE SQL")
+print(update_sql)
+ 
+print()
+print("DELETE SQL")
+print(delete_sql)
+
+print()
+print("INSERT COLUMNS")
+print(insert_columns)
+ 
+print()
+print("UPDATE SET")
+print(update_set)
+
 service_content = f"""
 from sqlalchemy import text
 
@@ -275,7 +356,56 @@ def get_{table_name}(
             "items": items
         }}
 """
+ def get_{table_name[:-1]}_by_id(
+    item_id
+):
  
+    with engine.connect() as connection:
+ 
+        result = connection.execute(
+            text(
+                '''
+{select_by_id_sql}
+                '''
+            ),
+            {{
+                "id": item_id
+            }}
+        )
+ 
+        row = result.first()
+ 
+        if row:
+ 
+            return dict(
+                row._mapping
+            )
+ 
+        return None
+
+def delete_{table_name[:-1]}(
+    item_id
+):
+ 
+    with engine.connect() as connection:
+ 
+        connection.execute(
+            text(
+                '''
+{delete_sql}
+                '''
+            ),
+            {{
+                "id": item_id
+            }}
+        )
+ 
+        connection.commit()
+ 
+        return {{
+            "deleted": True,
+            "id": item_id
+        }}
  
 service_path = (
     Path("backend/app/services")
