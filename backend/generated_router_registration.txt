@@ -1,5 +1,5 @@
 IMPORT:
-    carriers,
+    mfa_methods,
 
 ROUTER:
-app.include_router(carriers.router)
+app.include_router(mfa_methods.router)

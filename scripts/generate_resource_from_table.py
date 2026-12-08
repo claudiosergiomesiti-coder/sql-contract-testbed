@@ -59,6 +59,182 @@ with engine.connect() as connection:
  
     columns = list(result)
 
+    fk_result = connection.execute(
+    text("""
+        SELECT
+            kcu.column_name,
+            ccu.table_name AS foreign_table_name,
+            ccu.column_name AS foreign_column_name
+        FROM information_schema.table_constraints tc
+        JOIN information_schema.key_column_usage kcu
+            ON tc.constraint_name = kcu.constraint_name
+        JOIN information_schema.constraint_column_usage ccu
+            ON ccu.constraint_name = tc.constraint_name
+        WHERE
+            tc.constraint_type = 'FOREIGN KEY'
+            AND tc.table_name = :table_name
+    """),
+    {
+        "table_name": table_name
+    }
+)
+
+foreign_keys = list(fk_result)
+ 
+related_columns_metadata = []
+ 
+for fk in foreign_keys:
+ 
+    related_columns_result = connection.execute(
+        text("""
+            SELECT
+                column_name
+            FROM information_schema.columns
+            WHERE table_name = :table_name
+            ORDER BY ordinal_position
+        """),
+        {
+            "table_name":
+                fk.foreign_table_name
+        }
+    )
+ 
+    related_columns = [
+        row.column_name
+        for row in related_columns_result
+    ]
+ 
+    related_columns_metadata.append(
+        {
+            "table":
+                fk.foreign_table_name,
+ 
+            "columns":
+                related_columns
+        }
+    )
+ 
+relationship_metadata = []
+ 
+for fk in foreign_keys:
+ 
+    relationship_metadata.append(
+        {
+            "column":
+                fk.column_name,
+ 
+            "references_table":
+                fk.foreign_table_name,
+ 
+            "references_column":
+                fk.foreign_column_name,
+ 
+            "relationship_type":
+                "many_to_one"
+        }
+    )
+ 
+print()
+print("RELATED COLUMNS")
+print(related_columns_metadata)
+ 
+print()
+print("RELATIONSHIPS")
+print(relationship_metadata)
+ 
+
+ 
+for table_metadata in related_columns_metadata:
+ 
+    table_name_fk = table_metadata["table"]
+ 
+    for column_name in table_metadata["columns"]:
+ 
+        if column_name == "id":
+            continue
+ 
+        related_select_columns.append(
+            f"{table_name_fk}.{column_name} "
+            f"AS {table_name_fk}_{column_name}"
+        )
+ 
+print()
+print("RELATED SELECT COLUMNS")
+print(related_select_columns)
+
+related_select_sql = ",\n    ".join(
+    related_select_columns
+)
+ 
+print()
+print("RELATED SELECT SQL")
+print(related_select_sql)
+
+join_clauses = []
+ 
+for relationship in relationship_metadata:
+ 
+    join_clauses.append(
+        f"""
+LEFT JOIN {relationship['references_table']}
+    ON {table_name}.{relationship['column']}
+    =
+    {relationship['references_table']}.{relationship['references_column']}
+"""
+    )
+ 
+print()
+print("JOIN CLAUSES")
+ 
+for join_clause in join_clauses:
+    print(join_clause)
+ 
+join_sql = "\n".join(
+    join_clauses
+)
+ 
+select_with_relationships_sql = f"""
+SELECT
+    {table_name}.*
+FROM {table_name}
+ 
+{join_sql}
+"""
+print()
+print("SELECT WITH RELATIONSHIPS")
+print(select_with_relationships_sql)
+
+join_sql_path = Path(
+    "backend/generated_select_with_relationships.sql"
+)
+ 
+join_sql_path.write_text(
+    select_with_relationships_sql,
+    encoding="utf-8"
+)
+ 
+print()
+print("JOIN SQL")
+print(join_sql)
+ 
+relationship_path = (
+    Path("backend/generated_relationships.txt")
+)
+
+print()
+print("JOIN SQL")
+print(join_sql)
+ 
+relationship_path = (
+    Path("backend/generated_relationships.txt")
+)
+
+ 
+relationship_path.write_text(
+    str(relationship_metadata),
+    encoding="utf-8"
+)
+
 sortable_columns = []
  
 for column in columns:

@@ -13,6 +13,22 @@ class MfaMethodResponse(BaseModel):
     is_enabled: bool
     created_at: datetime
 
+
+class MfaMethodCreate(BaseModel):
+
+    user_id: int
+    method_type: str
+    is_enabled: bool
+    created_at: datetime
+
+
+class MfaMethodUpdate(BaseModel):
+
+    user_id: int | None = None
+    method_type: str | None = None
+    is_enabled: bool | None = None
+    created_at: datetime | None = None
+
     class Config:
 
         from_attributes = True
