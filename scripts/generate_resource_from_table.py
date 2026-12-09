@@ -146,7 +146,60 @@ print(related_columns_metadata)
 print()
 print("RELATIONSHIPS")
 print(relationship_metadata)
+
+nested_relationship_metadata = []
  
+for relationship in relationship_metadata:
+ 
+    relationship_name = relationship[
+        "references_table"
+    ]
+ 
+    if relationship_name.endswith("s"):
+ 
+        relationship_name = (
+            relationship_name[:-1]
+        )
+ 
+    related_table_columns = []
+ 
+    for table_metadata in related_columns_metadata:
+ 
+        if (
+            table_metadata["table"]
+            != relationship["references_table"]
+        ):
+            continue
+ 
+        for column_metadata in table_metadata["columns"]:
+ 
+            column_name = column_metadata["name"]
+ 
+            if column_name == "id":
+                continue
+ 
+            related_table_columns.append(
+                column_name
+            )
+ 
+    nested_relationship_metadata.append(
+        {
+            "relationship_name":
+                relationship_name,
+ 
+            "table":
+                relationship["references_table"],
+ 
+            "columns":
+                related_table_columns
+        }
+    )
+ 
+print()
+print("NESTED RELATIONSHIPS")
+print(nested_relationship_metadata)
+
+
 related_select_columns = []
  
 for table_metadata in related_columns_metadata:
