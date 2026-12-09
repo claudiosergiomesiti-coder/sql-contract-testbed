@@ -12,6 +12,10 @@ class MfaMethodResponse(BaseModel):
     method_type: str
     is_enabled: bool
     created_at: datetime
+    users_username: str | None = None
+    users_email: str | None = None
+    users_role_id: str | None = None
+    users_created_at: str | None = None
 
 
 class MfaMethodCreate(BaseModel):

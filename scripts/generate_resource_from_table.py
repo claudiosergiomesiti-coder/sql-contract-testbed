@@ -315,6 +315,19 @@ for column in columns:
         f"{TYPE_MAP.get(column.data_type, 'str')}"
     )
 
+for table_metadata in related_columns_metadata:
+ 
+    table_name_fk = table_metadata["table"]
+ 
+    for column_name in table_metadata["columns"]:
+ 
+        if column_name == "id":
+            continue
+ 
+        schema_lines.append(
+            f"    {table_name_fk}_{column_name}: str | None = None"
+        )
+
 schema_lines.extend(
     [
         "",
