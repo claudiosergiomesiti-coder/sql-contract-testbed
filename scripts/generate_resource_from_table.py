@@ -411,10 +411,12 @@ schema_lines = [
     "from app.schemas.pagination_base import PaginationMetadata",
     "",
     "",
+    *nested_schema_lines,
+    "",
     f"class {entity_name}Response(BaseModel):",
     ""
 ]
- 
+
 for column in columns:
  
     schema_lines.append(

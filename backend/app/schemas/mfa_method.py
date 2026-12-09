@@ -5,6 +5,15 @@ from pydantic import BaseModel
 from app.schemas.pagination_base import PaginationMetadata
 
 
+class UserNestedResponse(BaseModel):
+
+    username: str | None = None
+    email: str | None = None
+    role_id: int | None = None
+    created_at: datetime | None = None
+
+
+
 class MfaMethodResponse(BaseModel):
 
     id: int
