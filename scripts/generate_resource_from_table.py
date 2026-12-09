@@ -179,8 +179,13 @@ for relationship in relationship_metadata:
                 continue
  
             related_table_columns.append(
-                column_name
-            )
+                {
+                    "name": column_name,
+                    "type": column_metadata["type"]
+    }
+)
+
+
  
     nested_relationship_metadata.append(
         {
@@ -215,11 +220,21 @@ for nested_relationship in nested_relationship_metadata:
  
     nested_schema_lines.append("")
 
-    for column_name in nested_relationship["columns"]:
+    for column_metadata in nested_relationship["columns"]:
+ 
+        column_name = column_metadata["name"]
+ 
+        column_type = column_metadata["type"]
+ 
+        py_type = TYPE_MAP.get(
+            column_type,
+            "str"
+        )
  
         nested_schema_lines.append(
-            f"    {column_name}: str | None = None"
-        )
+            f"    {column_name}: {py_type} | None = None"
+        )       
+                
 
     nested_schema_lines.append("")
     nested_schema_lines.append("")
