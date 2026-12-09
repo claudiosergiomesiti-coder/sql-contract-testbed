@@ -200,14 +200,16 @@ for join_clause in join_clauses:
 join_sql = "\n".join(
     join_clauses
 )
- 
+
 select_with_relationships_sql = f"""
 SELECT
-    {table_name}.*
+    {table_name}.*,
+    {related_select_sql}
 FROM {table_name}
  
 {join_sql}
 """
+ 
 print()
 print("SELECT WITH RELATIONSHIPS")
 print(select_with_relationships_sql)

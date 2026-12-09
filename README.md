@@ -334,3 +334,20 @@ Source:
  
 related_columns_metadata
 relationship_metadata
+
+API277 - Typed Relationship Response Models
+Status: COMPLETE
+ 
+Relationship fields now preserve PostgreSQL types.
+ 
+Examples:
+ 
+users_username -> str
+users_email -> str
+users_role_id -> int
+users_created_at -> datetime
+ 
+Uses:
+ 
+related_columns_metadata
+TYPE_MAP
