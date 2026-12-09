@@ -311,3 +311,26 @@ Construir una plataforma GRC empresarial capaz de soportar múltiples aplicacion
 - Dashboard Platform
 
 sobre una arquitectura moderna basada en PostgreSQL, SQLAlchemy y FastAPI.
+
+
+
+API276 - Relationship Response Models
+Status: COMPLETE
+ 
+Automatically extends Response Models with
+related entity fields.
+ 
+Example:
+ 
+class MfaMethodResponse(BaseModel):
+ 
+    id: int
+    user_id: int
+ 
+    users_username: str | None = None
+    users_email: str | None = None
+ 
+Source:
+ 
+related_columns_metadata
+relationship_metadata

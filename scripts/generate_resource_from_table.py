@@ -86,13 +86,15 @@ with engine.connect() as connection:
     for fk in foreign_keys:
  
         related_columns_result = connection.execute(
-        text("""
-            SELECT
-                column_name
-            FROM information_schema.columns
-            WHERE table_name = :table_name
-            ORDER BY ordinal_position
-        """),
+            text("""
+                SELECT
+                    column_name,
+                    data_type
+                FROM information_schema.columns
+                WHERE table_name = :table_name
+                ORDER BY ordinal_position
+           """),
+       
         {
             "table_name":
                 fk.foreign_table_name
@@ -100,7 +102,10 @@ with engine.connect() as connection:
     )
  
     related_columns = [
-        row.column_name
+        {
+            "name": row.column_name,
+            "type": row.data_type
+        }       
         for row in related_columns_result
     ]
  
@@ -147,8 +152,11 @@ related_select_columns = []
 for table_metadata in related_columns_metadata:
  
     table_name_fk = table_metadata["table"]
+
+    for column_metadata in table_metadata["columns"]:
  
-    for column_name in table_metadata["columns"]:
+        column_name = column_metadata["name"]
+    
  
         if column_name == "id":
             continue
@@ -319,14 +327,24 @@ for table_metadata in related_columns_metadata:
  
     table_name_fk = table_metadata["table"]
  
-    for column_name in table_metadata["columns"]:
+    for column_metadata in table_metadata["columns"]:
+ 
+        column_name = column_metadata["name"]
+ 
+        column_type = column_metadata["type"]
  
         if column_name == "id":
             continue
  
-        schema_lines.append(
-            f"    {table_name_fk}_{column_name}: str | None = None"
+        py_type = TYPE_MAP.get(
+            column_type,
+            "str"
         )
+ 
+        schema_lines.append(
+            f"    {table_name_fk}_{column_name}: {py_type} | None = None"
+        )
+
 
 schema_lines.extend(
     [
