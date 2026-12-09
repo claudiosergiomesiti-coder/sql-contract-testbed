@@ -79,13 +79,13 @@ with engine.connect() as connection:
     }
 )
 
-foreign_keys = list(fk_result)
+    foreign_keys = list(fk_result)
  
-related_columns_metadata = []
+    related_columns_metadata = []
  
-for fk in foreign_keys:
+    for fk in foreign_keys:
  
-    related_columns_result = connection.execute(
+        related_columns_result = connection.execute(
         text("""
             SELECT
                 column_name
@@ -142,7 +142,7 @@ print()
 print("RELATIONSHIPS")
 print(relationship_metadata)
  
-
+related_select_columns = []
  
 for table_metadata in related_columns_metadata:
  
