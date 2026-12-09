@@ -199,6 +199,35 @@ print()
 print("NESTED RELATIONSHIPS")
 print(nested_relationship_metadata)
 
+nested_schema_lines = []
+
+for nested_relationship in nested_relationship_metadata:
+ 
+    class_name = (
+        nested_relationship["relationship_name"]
+        .capitalize()
+        + "NestedResponse"
+    )
+ 
+    nested_schema_lines.append(
+        f"class {class_name}(BaseModel):"
+    )
+ 
+    nested_schema_lines.append("")
+
+    for column_name in nested_relationship["columns"]:
+ 
+        nested_schema_lines.append(
+            f"    {column_name}: str | None = None"
+        )
+
+    nested_schema_lines.append("")
+    nested_schema_lines.append("")
+
+print()
+print("NESTED SCHEMA")
+print("\n".join(nested_schema_lines))
+
 
 related_select_columns = []
  
