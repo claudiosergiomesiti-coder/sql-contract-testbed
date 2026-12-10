@@ -289,6 +289,16 @@ nested_service_builder_text = "\n".join(
     nested_service_builder_lines
 )
 
+nested_service_builder_service_lines = (
+    nested_service_builder_text.split("\n")
+)
+
+print()
+print("NESTED SERVICE LINES")
+print(
+    nested_service_builder_service_lines
+)
+
 print()
 print("NESTED SERVICE BUILDER TEXT")
 print(nested_service_builder_text)
