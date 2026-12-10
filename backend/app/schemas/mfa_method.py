@@ -21,6 +21,7 @@ class MfaMethodResponse(BaseModel):
     method_type: str
     is_enabled: bool
     created_at: datetime
+    user: UserNestedResponse | None = None
     users_username: str | None = None
     users_email: str | None = None
     users_role_id: int | None = None

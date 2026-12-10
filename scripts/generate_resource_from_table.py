@@ -204,6 +204,88 @@ print()
 print("NESTED RELATIONSHIPS")
 print(nested_relationship_metadata)
 
+nested_object_builder_lines = []
+ 
+for nested_relationship in nested_relationship_metadata:
+ 
+    relationship_name = (
+        nested_relationship[
+            "relationship_name"
+        ]
+    )
+ 
+    nested_object_builder_lines.append(
+        f'"{relationship_name}": {{'
+    )
+ 
+    for column_metadata in (
+        nested_relationship["columns"]
+    ):
+ 
+        column_name = (
+            column_metadata["name"]
+        )
+ 
+        nested_object_builder_lines.append(
+            f'    "{column_name}": item.get('
+            f'"{nested_relationship["table"]}_{column_name}"'
+            f'),'
+        )
+ 
+    nested_object_builder_lines.append(
+        "}"
+    )
+ 
+print()
+print("NESTED OBJECT BUILDER")
+print(
+    "\n".join(
+        nested_object_builder_lines
+    )
+)
+
+nested_service_builder_lines = []
+
+for nested_relationship in nested_relationship_metadata:
+ 
+    relationship_name = (
+        nested_relationship[
+            "relationship_name"
+        ]
+    )
+ 
+    nested_service_builder_lines.append(
+        f'item["{relationship_name}"] = {{'
+    )
+
+    for column_metadata in (
+        nested_relationship["columns"]
+    ):
+
+        column_name = (
+            column_metadata["name"]
+        )
+
+        nested_service_builder_lines.append(
+            f'    "{column_name}": '
+            f'item.get('
+            f'"{nested_relationship["table"]}_{column_name}"'
+            f'),'
+        )
+
+    nested_service_builder_lines.append(
+        "}"
+    )
+
+print()
+print("NESTED SERVICE BUILDER")
+print(
+    "\n".join(
+        nested_service_builder_lines
+    )
+)
+
+
 nested_schema_lines = []
 
 for nested_relationship in nested_relationship_metadata:
@@ -422,6 +504,19 @@ for column in columns:
     schema_lines.append(
         f"    {column.column_name}: "
         f"{TYPE_MAP.get(column.data_type, 'str')}"
+    )
+
+for nested_relationship in nested_relationship_metadata:
+ 
+    class_name = (
+        nested_relationship["relationship_name"]
+        .capitalize()
+        + "NestedResponse"
+    )
+ 
+    schema_lines.append(
+        f"    {nested_relationship['relationship_name']}: "
+        f"{class_name} | None = None"
     )
 
 for table_metadata in related_columns_metadata:
