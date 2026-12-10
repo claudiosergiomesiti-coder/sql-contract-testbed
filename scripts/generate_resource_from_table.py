@@ -285,6 +285,15 @@ print(
     )
 )
 
+nested_service_builder_text = "\n".join(
+    nested_service_builder_lines
+)
+
+print()
+print("NESTED SERVICE BUILDER TEXT")
+print(nested_service_builder_text)
+
+
 
 nested_schema_lines = []
 
