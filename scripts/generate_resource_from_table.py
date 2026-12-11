@@ -764,9 +764,7 @@ service_lines.extend(
         "",
         "        result = connection.execute(",
         "            text(",
-        f'                f"""'
-        f'select * '
-        f'from {table_name} '
+        f'                f"""{select_with_relationships_sql}'
         f'order by {{order_by}} '
         f'limit :size '
         f'offset :offset'
