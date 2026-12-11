@@ -38,11 +38,20 @@ def get_mfa_methods(
             {"size": size, "offset": offset}
         )
 
-        items = [
-            dict(row._mapping)
-            for row in result
-        ]
+        items = []
 
+        for row in result:
+
+            item = dict(row._mapping)
+
+            item["user"] = {
+                "username": item.get("users_username"),
+                "email": item.get("users_email"),
+                "role_id": item.get("users_role_id"),
+                "created_at": item.get("users_created_at"),
+            }
+
+            items.append(item)
         return {
             "page": page,
             "size": size,

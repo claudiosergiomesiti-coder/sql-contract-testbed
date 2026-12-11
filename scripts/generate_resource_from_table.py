@@ -775,11 +775,19 @@ service_lines.extend(
         '            {"size": size, "offset": offset}',
         "        )",
         "",
-        "        items = [",
-        "            dict(row._mapping)",
-        "            for row in result",
-        "        ]",
+        "        items = []",
         "",
+        "        for row in result:",
+        "",
+        "            item = dict(row._mapping)",
+        "",
+                *[
+                    f"            {line}"
+                    for line in nested_service_builder_service_lines
+                ],
+        "",
+        "            items.append(item)",
+
         "        return {",
         '            "page": page,',
         '            "size": size,',
