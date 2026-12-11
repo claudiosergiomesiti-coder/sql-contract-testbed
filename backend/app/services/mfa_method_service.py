@@ -84,9 +84,23 @@ def get_mfa_method_by_id(
         result = connection.execute(
             text(
                 """
-select *
-from mfa_methods
-where id = :id
+
+SELECT
+    mfa_methods.*,
+    users.username AS users_username,
+    users.email AS users_email,
+    users.role_id AS users_role_id,
+    users.created_at AS users_created_at
+FROM mfa_methods
+ 
+
+LEFT JOIN users
+    ON mfa_methods.user_id
+    =
+    users.id
+
+
+where mfa_methods.id = :id
 """
             ),
             {"id": item_id}
@@ -95,10 +109,19 @@ where id = :id
         row = result.first()
 
         if row:
-            return dict(row._mapping)
+
+            item = dict(row._mapping)
+
+            item["user"] = {
+                "username": item.get("users_username"),
+                "email": item.get("users_email"),
+                "role_id": item.get("users_role_id"),
+                "created_at": item.get("users_created_at"),
+            }
+
+            return item
 
         return None
-
 
 def delete_mfa_method(
     item_id

@@ -667,10 +667,10 @@ update_set = ",\n        ".join(
 )
 
 select_by_id_sql = f"""
-select *
-from {table_name}
-where id = :id
+{select_with_relationships_sql}
+where {table_name}.id = :id
 """
+
  
 insert_sql = f"""
 insert into {table_name}
@@ -810,10 +810,17 @@ service_lines.extend(
         "        row = result.first()",
         "",
         "        if row:",
-        "            return dict(row._mapping)",
+        "",
+        "            item = dict(row._mapping)",
+        "",
+                *[
+                    f"            {line}"
+                    for line in nested_service_builder_service_lines
+                ],
+        "",
+        "            return item",
         "",
         "        return None",
-        "",
         "",
         f"def delete_{table_name[:-1]}(",
         "    item_id",
