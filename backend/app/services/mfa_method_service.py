@@ -66,6 +66,11 @@ order by {order_by} limit :size offset :offset"""
                 "created_at": item.get("users_created_at"),
             }
 
+            item.pop("users_username", None)
+            item.pop("users_email", None)
+            item.pop("users_role_id", None)
+            item.pop("users_created_at", None)
+
             items.append(item)
         return {
             "page": page,
@@ -109,7 +114,6 @@ where mfa_methods.id = :id
         row = result.first()
 
         if row:
-
             item = dict(row._mapping)
 
             item["user"] = {
@@ -119,8 +123,12 @@ where mfa_methods.id = :id
                 "created_at": item.get("users_created_at"),
             }
 
-            return item
+            item.pop("users_username", None)
+            item.pop("users_email", None)
+            item.pop("users_role_id", None)
+            item.pop("users_created_at", None)
 
+            return item
         return None
 
 def delete_mfa_method(

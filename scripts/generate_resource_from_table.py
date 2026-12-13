@@ -246,6 +246,36 @@ print(
 
 nested_service_builder_lines = []
 
+runtime_cleanup_lines = []
+
+for nested_relationship in nested_relationship_metadata:
+
+    table_name_fk = (
+        nested_relationship["table"]
+    )
+
+    for column_metadata in (
+        nested_relationship["columns"]
+    ):
+
+        column_name = (
+            column_metadata["name"]
+        )
+
+        runtime_cleanup_lines.append(
+            f'item.pop('
+            f'"{table_name_fk}_{column_name}", '
+            f'None)'
+        )
+
+print()
+print("RUNTIME CLEANUP")
+print(
+    "\n".join(
+        runtime_cleanup_lines
+    )
+)
+
 for nested_relationship in nested_relationship_metadata:
  
     relationship_name = (
@@ -538,27 +568,6 @@ for nested_relationship in nested_relationship_metadata:
         f"{class_name} | None = None"
     )
 
-for table_metadata in related_columns_metadata:
- 
-    table_name_fk = table_metadata["table"]
- 
-    for column_metadata in table_metadata["columns"]:
- 
-        column_name = column_metadata["name"]
- 
-        column_type = column_metadata["type"]
- 
-        if column_name == "id":
-            continue
- 
-        py_type = TYPE_MAP.get(
-            column_type,
-            "str"
-        )
- 
-        schema_lines.append(
-            f"    {table_name_fk}_{column_name}: {py_type} | None = None"
-        )
 
 
 schema_lines.extend(
@@ -784,6 +793,12 @@ service_lines.extend(
                     for line in nested_service_builder_service_lines
                 ],
         "",
+                *[
+                    f"            {line}"
+                    for line in runtime_cleanup_lines
+                ],
+        "",
+
         "            items.append(item)",
 
         "        return {",
@@ -810,16 +825,23 @@ service_lines.extend(
         "        row = result.first()",
         "",
         "        if row:",
-        "",
+
         "            item = dict(row._mapping)",
         "",
-                *[
-                    f"            {line}"
-                    for line in nested_service_builder_service_lines
-                ],
+        *[
+            f"            {line}"
+            for line in nested_service_builder_service_lines
+        ],
+        "",
+        *[
+            f"            {line}"
+            for line in runtime_cleanup_lines
+        ],
         "",
         "            return item",
-        "",
+
+
+
         "        return None",
         "",
         f"def delete_{table_name[:-1]}(",
