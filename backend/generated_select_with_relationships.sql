@@ -1,15 +1,14 @@
 
 SELECT
-    mfa_methods.*,
-    users.username AS users_username,
-    users.email AS users_email,
-    users.role_id AS users_role_id,
-    users.created_at AS users_created_at
-FROM mfa_methods
+    users.*,
+    roles.name AS roles_name,
+    roles.description AS roles_description,
+    roles.created_at AS roles_created_at
+FROM users
  
 
-LEFT JOIN users
-    ON mfa_methods.user_id
+LEFT JOIN roles
+    ON users.role_id
     =
-    users.id
+    roles.id
 

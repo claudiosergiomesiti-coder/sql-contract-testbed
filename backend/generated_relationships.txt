@@ -1,1 +1,1 @@
-[{'column': 'user_id', 'references_table': 'users', 'references_column': 'id', 'relationship_type': 'many_to_one'}]
+[{'column': 'role_id', 'references_table': 'roles', 'references_column': 'id', 'relationship_type': 'many_to_one'}]

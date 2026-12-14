@@ -1,7 +1,17 @@
 from sqlalchemy import text
- 
+
 from app.database import engine
- 
+
+
+allowed_sorts = {
+    "id": "id",
+    "username": "username",
+    "email": "email",
+    "role_id": "role_id",
+    "created_at": "created_at",
+}
+
+
 def get_users(
     page=1,
     size=50,
@@ -11,177 +21,156 @@ def get_users(
 
     offset = (page - 1) * size
 
-    allowed_sorts = {
-        "id": "id",
-        "username": "username",
-        "email": "email",
-        "created_at": "created_at"
-    }
-
-    order_by = allowed_sorts.get(
-        sort,
-        "id"
-    )
+    order_by = allowed_sorts.get(sort, "id")
 
     with engine.connect() as connection:
 
         count_result = connection.execute(
-            text("""
-                select count(*)
-                from users
-                where
-                    (
-                        :search is null
-                        or username ilike '%' || :search || '%'
-                        or email ilike '%' || :search || '%'
-                    )
-            """),
-            {
-                "search": search
-            }
+            text("select count(*) from users")
         )
 
         total = count_result.scalar()
 
         result = connection.execute(
-            text(f"""
-                select
-                    id,
-                    username,
-                    email,
-                    role_id,
-                    created_at
-                from users
-                where
-                    (
-                        :search is null
-                        or username ilike '%' || :search || '%'
-                        or email ilike '%' || :search || '%'
-                    )
-                order by {order_by}
-                limit :size
-                offset :offset
-            """),
-            {
-                "search": search,
-                "size": size,
-                "offset": offset
-            }
+            text(
+                f"""
+SELECT
+    users.*,
+    roles.name AS roles_name,
+    roles.description AS roles_description,
+    roles.created_at AS roles_created_at
+FROM users
+ 
+
+LEFT JOIN roles
+    ON users.role_id
+    =
+    roles.id
+
+order by {order_by} limit :size offset :offset"""
+            ),
+            {"size": size, "offset": offset}
         )
 
-        items = [
-            {
-                "id": row.id,
-                "username": row.username,
-                "email": row.email,
-                "role_id": row.role_id,
-                "created_at": row.created_at
-            }
-            for row in result
-        ]
+        items = []
 
+        for row in result:
+
+            item = dict(row._mapping)
+
+            item["role"] = {
+                "name": item.get("roles_name"),
+                "description": item.get("roles_description"),
+                "created_at": item.get("roles_created_at"),
+            }
+
+            item.pop("roles_name", None)
+            item.pop("roles_description", None)
+            item.pop("roles_created_at", None)
+
+            items.append(item)
         return {
             "page": page,
             "size": size,
             "total": total,
             "items": items
         }
- 
- 
-def get_user_by_id(user_id):
- 
+
+
+def get_user_by_id(
+    item_id
+):
+
     with engine.connect() as connection:
- 
+
         result = connection.execute(
-            text("""
-                select
-                    id,
-                    username,
-                    email,
-                    role_id,
-                    created_at
-                from users
-                where id = :id
-            """),
-            {"id": user_id}
+            text(
+                """
+
+SELECT
+    users.*,
+    roles.name AS roles_name,
+    roles.description AS roles_description,
+    roles.created_at AS roles_created_at
+FROM users
+ 
+
+LEFT JOIN roles
+    ON users.role_id
+    =
+    roles.id
+
+
+where users.id = :id
+"""
+            ),
+            {"id": item_id}
         )
- 
-        row = result.fetchone()
- 
-        if not row:
-            return None
- 
-        return {
-            "id": row.id,
-            "username": row.username,
-            "email": row.email,
-            "role_id": row.role_id,
-            "created_at": row.created_at
-        }
- 
- 
-def create_user(username, email, role_id):
- 
-    with engine.begin() as connection:
- 
-        result = connection.execute(
-            text("""
-                insert into users
-                (
-                    username,
-                    email,
-                    role_id
-                )
-                values
-                (
-                    :username,
-                    :email,
-                    :role_id
-                )
-                returning id
-            """),
-            {
-                "username": username,
-                "email": email,
-                "role_id": role_id
+
+        row = result.first()
+
+        if row:
+            item = dict(row._mapping)
+
+            item["role"] = {
+                "name": item.get("roles_name"),
+                "description": item.get("roles_description"),
+                "created_at": item.get("roles_created_at"),
             }
-        )
- 
-        return result.scalar()
- 
- 
-def update_user(user_id, username, email, role_id):
- 
-    with engine.begin() as connection:
- 
+
+            item.pop("roles_name", None)
+            item.pop("roles_description", None)
+            item.pop("roles_created_at", None)
+
+            return item
+        return None
+
+def delete_user(
+    item_id
+):
+
+    with engine.connect() as connection:
+
         connection.execute(
-            text("""
-                update users
-                set
-                    username = :username,
-                    email = :email,
-                    role_id = :role_id
-                where id = :id
-            """),
-            {
-                "id": user_id,
-                "username": username,
-                "email": email,
-                "role_id": role_id
-            }
+            text(
+                """
+delete from users
+where id = :id
+"""
+            ),
+            {"id": item_id}
         )
- 
- 
-def delete_user(user_id):
- 
-    with engine.begin() as connection:
- 
+
+        connection.commit()
+
+        return {"deleted": True, "id": item_id}
+
+
+
+def update_user(
+    item_id,
+    data
+):
+
+    data["id"] = item_id
+
+    with engine.connect() as connection:
+
         connection.execute(
-            text("""
-                delete from users
-                where id = :id
-            """),
-            {
-                "id": user_id
-            }
+            text(
+                """
+update users
+set
+        username = :username,
+        email = :email,
+        role_id = :role_id,
+        created_at = :created_at
+where id = :id
+"""
+            ),
+            data
         )
+
+        connection.commit()
+
+        return {"updated": True, "id": item_id}

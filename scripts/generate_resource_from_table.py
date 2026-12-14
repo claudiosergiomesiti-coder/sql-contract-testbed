@@ -80,7 +80,42 @@ with engine.connect() as connection:
 )
 
     foreign_keys = list(fk_result)
- 
+
+    child_relationship_metadata = []
+
+    child_relationships_result = connection.execute(
+            text("""
+                SELECT
+                tc.table_name,
+                kcu.column_name
+            FROM information_schema.table_constraints tc
+            JOIN information_schema.key_column_usage kcu
+                ON tc.constraint_name = kcu.constraint_name
+            JOIN information_schema.constraint_column_usage ccu
+                ON tc.constraint_name = ccu.constraint_name
+            WHERE
+                tc.constraint_type = 'FOREIGN KEY'
+                AND ccu.table_name = :table_name
+        """),
+        {
+            "table_name": table_name
+        }
+    )
+
+    for row in child_relationships_result:
+
+        child_relationship_metadata.append(
+            {
+                "parent_table": table_name,
+                "child_table": row.table_name,
+                "fk_column": row.column_name
+            }
+        )    
+
+    print()
+    print("FOREIGN KEYS")
+    print(foreign_keys)
+
     related_columns_metadata = []
  
     for fk in foreign_keys:
@@ -146,6 +181,38 @@ print(related_columns_metadata)
 print()
 print("RELATIONSHIPS")
 print(relationship_metadata)
+
+inverse_relationship_metadata = []
+
+for relationship in relationship_metadata:
+ 
+    inverse_relationship_metadata.append(
+        {
+            "parent_table":
+                relationship[
+                    "references_table"
+                ],
+ 
+            "child_table":
+                table_name,
+ 
+            "fk_column":
+                relationship[
+                    "column"
+                ]
+        }
+    )
+
+print()
+print("INVERSE RELATIONSHIPS")
+print(
+    inverse_relationship_metadata
+)
+
+
+print()
+print("CHILD RELATIONSHIPS")
+print(child_relationship_metadata)
 
 nested_relationship_metadata = []
  
@@ -333,7 +400,83 @@ print()
 print("NESTED SERVICE BUILDER TEXT")
 print(nested_service_builder_text)
 
+collection_nested_schema_lines = []
+ 
+for child_relationship in (
+    child_relationship_metadata
+):
 
+ 
+    base_name = child_relationship[
+        "child_table"
+    ][:-1]
+ 
+    class_name = (
+        "".join(
+            part.capitalize()
+            for part in base_name.split("_")
+        )
+        + "NestedResponse"
+    )
+ 
+    collection_nested_schema_lines.append(
+        f"class {class_name}(BaseModel):"
+    )
+ 
+    collection_nested_schema_lines.append(
+        ""
+    )
+ 
+    collection_nested_schema_lines.append(
+        "    id: int | None = None"
+    )
+ 
+    collection_nested_schema_lines.append(
+        ""
+    )
+ 
+    collection_nested_schema_lines.append(
+        ""
+    )
+print()
+print("COLLECTION NESTED SCHEMA")
+print(
+    "\n".join(
+        collection_nested_schema_lines
+    )
+)
+
+collection_relationship_lines = []
+
+for child_relationship in (
+    child_relationship_metadata
+):
+ 
+    base_name = child_relationship[
+        "child_table"
+    ][:-1]
+ 
+    class_name = (
+        "".join(
+            part.capitalize()
+            for part in base_name.split("_")
+        )
+        + "NestedResponse"
+    )
+ 
+    
+    collection_relationship_lines.append(
+        f'{child_relationship["child_table"]}: '
+        f'list[{class_name}] = []'
+    )
+
+print()
+print("COLLECTION RELATIONSHIPS")
+print(
+    "\n".join(
+        collection_relationship_lines
+    )
+)
 
 nested_schema_lines = []
 
@@ -568,7 +711,13 @@ for nested_relationship in nested_relationship_metadata:
         f"{class_name} | None = None"
     )
 
-
+for collection_relationship in (
+    collection_relationship_lines
+):
+ 
+    schema_lines.append(
+        f"    {collection_relationship}"
+    )
 
 schema_lines.extend(
     [
