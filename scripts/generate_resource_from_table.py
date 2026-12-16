@@ -214,6 +214,108 @@ print()
 print("CHILD RELATIONSHIPS")
 print(child_relationship_metadata)
 
+child_collection_queries = []
+
+for child_relationship in (
+    child_relationship_metadata
+):
+ 
+    child_collection_queries.append(
+        {
+            "child_table":
+                child_relationship[
+                    "child_table"
+                ],
+ 
+            "fk_column":
+                child_relationship[
+                    "fk_column"
+                ],
+ 
+            "query":
+                f"select * "
+                f"from "
+                f"{child_relationship['child_table']} "
+                f"where "
+                f"{child_relationship['fk_column']} "
+                f"= :id"
+        }
+    )
+
+print()
+print("CHILD COLLECTION QUERIES")
+print(
+    child_collection_queries
+)
+
+child_collection_builder_lines = []
+
+for child_query in (
+    child_collection_queries
+):
+ 
+    child_collection_builder_lines.append(
+        f'item["{child_query["child_table"]}"] = []'
+    )
+print()
+print("CHILD COLLECTION BUILDER")
+print(
+    "\n".join(
+        child_collection_builder_lines
+    )
+)
+child_collection_load_lines = []
+ 
+for child_query in child_collection_queries:
+ 
+    if child_query["child_table"] == "mfa_methods":
+ 
+        child_table = child_query["child_table"]
+        fk_column = child_query["fk_column"]
+ 
+        child_collection_load_lines.append(
+            f"result_{child_table} = connection.execute("
+        )
+ 
+        child_collection_load_lines.append(
+            f'    text("select * from {child_table} '
+            f'where {fk_column} = :id"),'
+        )
+ 
+        child_collection_load_lines.append(
+            '    {"id": item["id"]}'
+        )
+ 
+        child_collection_load_lines.append(
+            ")"
+        )
+ 
+        child_collection_load_lines.append(
+            f'item["{child_table}"] = ['
+        )
+ 
+        child_collection_load_lines.append(
+            "    dict(row._mapping)"
+        )
+ 
+        child_collection_load_lines.append(
+            f"    for row in result_{child_table}"
+        )
+ 
+        child_collection_load_lines.append(
+            "]"
+        )
+        
+  
+print()
+print("CHILD COLLECTION LOAD")
+print(
+    "\n".join(
+        child_collection_load_lines
+    )
+)
+
+
 nested_relationship_metadata = []
  
 for relationship in relationship_metadata:
@@ -942,10 +1044,22 @@ service_lines.extend(
                     for line in nested_service_builder_service_lines
                 ],
         "",
+       
+                *[
+                    f"            {line}"
+                    for line in child_collection_builder_lines
+                ],
+        "",
+                *[
+                    f"            {line}"
+                    for line in child_collection_load_lines
+                ],
+        "",
                 *[
                     f"            {line}"
                     for line in runtime_cleanup_lines
                 ],
+         
         "",
 
         "            items.append(item)",
@@ -984,13 +1098,21 @@ service_lines.extend(
         "",
         *[
             f"            {line}"
+            for line in child_collection_builder_lines
+        ],
+        "",
+        *[
+            f"            {line}"
+            for line in child_collection_load_lines
+        ],
+        "",
+        *[
+            f"            {line}"
             for line in runtime_cleanup_lines
         ],
         "",
         "            return item",
-
-
-
+        
         "        return None",
         "",
         f"def delete_{table_name[:-1]}(",

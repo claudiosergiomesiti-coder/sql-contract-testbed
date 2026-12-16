@@ -64,6 +64,22 @@ order by {order_by} limit :size offset :offset"""
                 "created_at": item.get("roles_created_at"),
             }
 
+            item["user_permissions"] = []
+            item["sessions"] = []
+            item["login_events"] = []
+            item["mfa_methods"] = []
+            item["access_review_items"] = []
+            item["sod_violations"] = []
+
+            result_mfa_methods = connection.execute(
+                text("select * from mfa_methods where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["mfa_methods"] = [
+                dict(row._mapping)
+                for row in result_mfa_methods
+            ]
+
             item.pop("roles_name", None)
             item.pop("roles_description", None)
             item.pop("roles_created_at", None)
@@ -117,6 +133,22 @@ where users.id = :id
                 "description": item.get("roles_description"),
                 "created_at": item.get("roles_created_at"),
             }
+
+            item["user_permissions"] = []
+            item["sessions"] = []
+            item["login_events"] = []
+            item["mfa_methods"] = []
+            item["access_review_items"] = []
+            item["sod_violations"] = []
+
+            result_mfa_methods = connection.execute(
+                text("select * from mfa_methods where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["mfa_methods"] = [
+                dict(row._mapping)
+                for row in result_mfa_methods
+            ]
 
             item.pop("roles_name", None)
             item.pop("roles_description", None)
