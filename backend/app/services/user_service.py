@@ -71,6 +71,33 @@ order by {order_by} limit :size offset :offset"""
             item["access_review_items"] = []
             item["sod_violations"] = []
 
+            result_user_permissions = connection.execute(
+                text("select * from user_permissions where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["user_permissions"] = [
+                dict(row._mapping)
+                for row in result_user_permissions
+            ]
+            
+            result_sessions = connection.execute(
+                text("select * from sessions where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["sessions"] = [
+                dict(row._mapping)
+                for row in result_sessions
+            ]
+            
+            result_login_events = connection.execute(
+                text("select * from login_events where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["login_events"] = [
+                dict(row._mapping)
+                for row in result_login_events
+            ]
+            
             result_mfa_methods = connection.execute(
                 text("select * from mfa_methods where user_id = :id"),
                 {"id": item["id"]}
@@ -79,6 +106,25 @@ order by {order_by} limit :size offset :offset"""
                 dict(row._mapping)
                 for row in result_mfa_methods
             ]
+            
+            result_access_review_items = connection.execute(
+                text("select * from access_review_items where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["access_review_items"] = [
+                dict(row._mapping)
+                for row in result_access_review_items
+            ]
+            
+            result_sod_violations = connection.execute(
+                text("select * from sod_violations where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["sod_violations"] = [
+                dict(row._mapping)
+                for row in result_sod_violations
+            ]
+            
 
             item.pop("roles_name", None)
             item.pop("roles_description", None)
@@ -141,6 +187,33 @@ where users.id = :id
             item["access_review_items"] = []
             item["sod_violations"] = []
 
+            result_user_permissions = connection.execute(
+                text("select * from user_permissions where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["user_permissions"] = [
+                dict(row._mapping)
+                for row in result_user_permissions
+            ]
+            
+            result_sessions = connection.execute(
+                text("select * from sessions where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["sessions"] = [
+                dict(row._mapping)
+                for row in result_sessions
+            ]
+            
+            result_login_events = connection.execute(
+                text("select * from login_events where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["login_events"] = [
+                dict(row._mapping)
+                for row in result_login_events
+            ]
+            
             result_mfa_methods = connection.execute(
                 text("select * from mfa_methods where user_id = :id"),
                 {"id": item["id"]}
@@ -149,6 +222,25 @@ where users.id = :id
                 dict(row._mapping)
                 for row in result_mfa_methods
             ]
+            
+            result_access_review_items = connection.execute(
+                text("select * from access_review_items where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["access_review_items"] = [
+                dict(row._mapping)
+                for row in result_access_review_items
+            ]
+            
+            result_sod_violations = connection.execute(
+                text("select * from sod_violations where user_id = :id"),
+                {"id": item["id"]}
+            )
+            item["sod_violations"] = [
+                dict(row._mapping)
+                for row in result_sod_violations
+            ]
+            
 
             item.pop("roles_name", None)
             item.pop("roles_description", None)

@@ -268,44 +268,45 @@ child_collection_load_lines = []
  
 for child_query in child_collection_queries:
  
-    if child_query["child_table"] == "mfa_methods":
+    child_table = child_query["child_table"]
+    fk_column = child_query["fk_column"]
  
-        child_table = child_query["child_table"]
-        fk_column = child_query["fk_column"]
+    child_collection_load_lines.append(
+        f"result_{child_table} = connection.execute("
+    )
  
-        child_collection_load_lines.append(
-            f"result_{child_table} = connection.execute("
-        )
+    child_collection_load_lines.append(
+        f'    text("select * from {child_table} '
+        f'where {fk_column} = :id"),'
+    )
  
-        child_collection_load_lines.append(
-            f'    text("select * from {child_table} '
-            f'where {fk_column} = :id"),'
-        )
+    child_collection_load_lines.append(
+        '    {"id": item["id"]}'
+    )
  
-        child_collection_load_lines.append(
-            '    {"id": item["id"]}'
-        )
+    child_collection_load_lines.append(
+        ")"
+    )
  
-        child_collection_load_lines.append(
-            ")"
-        )
+    child_collection_load_lines.append(
+        f'item["{child_table}"] = ['
+    )
  
-        child_collection_load_lines.append(
-            f'item["{child_table}"] = ['
-        )
+    child_collection_load_lines.append(
+        "    dict(row._mapping)"
+    )
  
-        child_collection_load_lines.append(
-            "    dict(row._mapping)"
-        )
+    child_collection_load_lines.append(
+        f"    for row in result_{child_table}"
+    )
  
-        child_collection_load_lines.append(
-            f"    for row in result_{child_table}"
-        )
+    child_collection_load_lines.append(
+        "]"
+    )
  
-        child_collection_load_lines.append(
-            "]"
-        )
-        
+    child_collection_load_lines.append(
+        ""
+    )        
   
 print()
 print("CHILD COLLECTION LOAD")
