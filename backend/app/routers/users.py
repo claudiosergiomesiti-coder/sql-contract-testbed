@@ -1,12 +1,15 @@
 from fastapi import APIRouter
 from fastapi import Query
+from fastapi import HTTPException
  
 from app.schemas.user import (
+    UserResponse,
     PaginatedUserResponse
 )
  
 from app.services.user_service import (
-    get_users
+    get_users,
+    get_user_by_id
 )
  
 router = APIRouter(
@@ -32,3 +35,20 @@ def get_all(
         search=search,
         sort=sort
     )
+ 
+ 
+@router.get(
+    "/{item_id}",
+    response_model=UserResponse
+)
+def get_by_id(item_id: int):
+ 
+    item = get_user_by_id(item_id)
+ 
+    if item is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Resource not found"
+        )
+ 
+    return item

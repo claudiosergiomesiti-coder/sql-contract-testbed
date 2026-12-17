@@ -25,7 +25,6 @@ class SessionNestedResponse(BaseModel):
 
     id: int | None = None
     user_id: int | None = None
-    session_token: str | None = None
     created_at: datetime | None = None
     expires_at: datetime | None = None
 

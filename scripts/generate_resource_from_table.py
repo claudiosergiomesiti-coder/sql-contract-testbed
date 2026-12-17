@@ -562,15 +562,20 @@ with engine.connect() as connection:
             ""
         )
  
+
         for column in child_columns:
  
             column_name = column.column_name
             data_type = column.data_type
  
+            if column_name == "session_token":
+                continue
+ 
             python_type = column_type_mapping.get(
                 data_type,
                 "str"
             )
+        
  
             collection_nested_schema_lines.append(
                 f"    {column_name}: "
@@ -1228,13 +1233,16 @@ service_path.write_text(
 router_content = f'''
 from fastapi import APIRouter
 from fastapi import Query
+from fastapi import HTTPException
  
 from app.schemas.{schema_file_name} import (
+    {entity_name}Response,
     Paginated{entity_name}Response
 )
  
 from app.services.{schema_file_name}_service import (
-    get_{table_name}
+    get_{table_name},
+    get_{table_name[:-1]}_by_id
 )
  
 router = APIRouter(
@@ -1260,7 +1268,26 @@ def get_all(
         search=search,
         sort=sort
     )
+ 
+ 
+@router.get(
+    "/{{item_id}}",
+    response_model={entity_name}Response
+)
+def get_by_id(item_id: int):
+ 
+    item = get_{table_name[:-1]}_by_id(item_id)
+ 
+    if item is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Resource not found"
+        )
+ 
+    return item
 '''
+
+
  
 router_path = (
     Path("backend/app/routers")
