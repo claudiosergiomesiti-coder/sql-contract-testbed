@@ -19,7 +19,16 @@ TYPE_MAP = {
     "boolean": "bool",
     "timestamp without time zone": "datetime"
 }
- 
+
+ALLOWED_RESPONSE_FIELDS = {
+    "users": {
+        "id",
+        "username",
+        "email",
+        "role_id",
+        "created_at",
+    }
+} 
  
 if len(sys.argv) != 3:
  
@@ -859,10 +868,17 @@ schema_lines = [
 
 for column in columns:
  
+    if table_name in ALLOWED_RESPONSE_FIELDS:
+ 
+        if column.column_name not in ALLOWED_RESPONSE_FIELDS[table_name]:
+            continue
+ 
     schema_lines.append(
         f"    {column.column_name}: "
         f"{TYPE_MAP.get(column.data_type, 'str')}"
     )
+
+
 
 for nested_relationship in nested_relationship_metadata:
  
