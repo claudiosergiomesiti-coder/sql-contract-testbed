@@ -505,42 +505,87 @@ print(nested_service_builder_text)
 
 collection_nested_schema_lines = []
  
-for child_relationship in (
-    child_relationship_metadata
-):
-
+column_type_mapping = {
+    "integer": "int",
+    "bigint": "int",
+    "smallint": "int",
+    "text": "str",
+    "character varying": "str",
+    "boolean": "bool",
+    "timestamp without time zone": "datetime",
+    "timestamp with time zone": "datetime",
+    "date": "date",
+    "numeric": "float",
+    "double precision": "float",
+    "real": "float",
+    "uuid": "UUID",
+}
  
-    base_name = child_relationship[
-        "child_table"
-    ][:-1]
+with engine.connect() as connection:
  
-    class_name = (
-        "".join(
-            part.capitalize()
-            for part in base_name.split("_")
+    for child_relationship in child_relationship_metadata:
+ 
+        child_table = child_relationship["child_table"]
+ 
+        base_name = child_table[:-1]
+ 
+        class_name = (
+            "".join(
+                part.capitalize()
+                for part in base_name.split("_")
+            )
+            + "NestedResponse"
         )
-        + "NestedResponse"
-    )
  
-    collection_nested_schema_lines.append(
-        f"class {class_name}(BaseModel):"
-    )
+        columns_result = connection.execute(
+            text("""
+                SELECT
+                    column_name,
+                    data_type
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND table_name = :table_name
+                ORDER BY ordinal_position
+            """),
+            {
+                "table_name": child_table
+            }
+        )
  
-    collection_nested_schema_lines.append(
-        ""
-    )
+        child_columns = list(columns_result)
  
-    collection_nested_schema_lines.append(
-        "    id: int | None = None"
-    )
+        collection_nested_schema_lines.append(
+            f"class {class_name}(BaseModel):"
+        )
  
-    collection_nested_schema_lines.append(
-        ""
-    )
+        collection_nested_schema_lines.append(
+            ""
+        )
  
-    collection_nested_schema_lines.append(
-        ""
-    )
+        for column in child_columns:
+ 
+            column_name = column.column_name
+            data_type = column.data_type
+ 
+            python_type = column_type_mapping.get(
+                data_type,
+                "str"
+            )
+ 
+            collection_nested_schema_lines.append(
+                f"    {column_name}: "
+                f"{python_type} | None = None"
+            )
+ 
+        collection_nested_schema_lines.append(
+            ""
+        )
+ 
+        collection_nested_schema_lines.append(
+            ""
+        )
+
+
 print()
 print("COLLECTION NESTED SCHEMA")
 print(
@@ -789,6 +834,8 @@ schema_lines = [
     "",
     "",
     *nested_schema_lines,
+    "",
+    *collection_nested_schema_lines,
     "",
     f"class {entity_name}Response(BaseModel):",
     ""

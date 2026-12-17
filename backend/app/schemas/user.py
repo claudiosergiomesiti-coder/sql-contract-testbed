@@ -13,6 +13,59 @@ class RoleNestedResponse(BaseModel):
 
 
 
+class UserPermissionNestedResponse(BaseModel):
+
+    id: int | None = None
+    user_id: int | None = None
+    permission_id: int | None = None
+    created_at: datetime | None = None
+
+
+class SessionNestedResponse(BaseModel):
+
+    id: int | None = None
+    user_id: int | None = None
+    session_token: str | None = None
+    created_at: datetime | None = None
+    expires_at: datetime | None = None
+
+
+class LoginEventNestedResponse(BaseModel):
+
+    id: int | None = None
+    user_id: int | None = None
+    event_type: str | None = None
+    created_at: datetime | None = None
+
+
+class MfaMethodNestedResponse(BaseModel):
+
+    id: int | None = None
+    user_id: int | None = None
+    method_type: str | None = None
+    is_enabled: bool | None = None
+    created_at: datetime | None = None
+
+
+class AccessReviewItemNestedResponse(BaseModel):
+
+    id: int | None = None
+    campaign_id: int | None = None
+    user_id: int | None = None
+    review_status: str | None = None
+    created_at: datetime | None = None
+
+
+class SodViolationNestedResponse(BaseModel):
+
+    id: int | None = None
+    user_id: int | None = None
+    rule_id: int | None = None
+    violation_status: str | None = None
+    created_at: datetime | None = None
+
+
+
 class UserResponse(BaseModel):
 
     id: int
