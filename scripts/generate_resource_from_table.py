@@ -520,6 +520,17 @@ column_type_mapping = {
     "real": "float",
     "uuid": "UUID",
 }
+SENSITIVE_NESTED_FIELDS = {
+    "session_token",
+    "password",
+    "password_hash",
+    "access_token",
+    "refresh_token",
+    "api_key",
+    "secret_key",
+    "mfa_secret",
+    "recovery_codes",
+}
  
 with engine.connect() as connection:
  
@@ -568,7 +579,7 @@ with engine.connect() as connection:
             column_name = column.column_name
             data_type = column.data_type
  
-            if column_name == "session_token":
+            if column_name in SENSITIVE_NESTED_FIELDS: 
                 continue
  
             python_type = column_type_mapping.get(
