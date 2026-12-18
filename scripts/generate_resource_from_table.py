@@ -62,7 +62,19 @@ if len(sys.argv) != 3:
 table_name = sys.argv[1]
 entity_name = sys.argv[2]
  
+if table_name not in ALLOWED_RESPONSE_FIELDS:
  
+    print()
+    print(
+        f"ERROR: La tabla '{table_name}' "
+        "no tiene campos de respuesta autorizados."
+    )
+ 
+    print(
+        "Generacion cancelada por seguridad."
+    )
+ 
+    sys.exit(1) 
  
 schema_file_name = re.sub(
     r"(?<!^)(?=[A-Z])",
