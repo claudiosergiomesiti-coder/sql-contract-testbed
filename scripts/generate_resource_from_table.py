@@ -27,8 +27,28 @@ ALLOWED_RESPONSE_FIELDS = {
         "email",
         "role_id",
         "created_at",
+    },
+    "roles": {
+        "id",
+        "name",
+        "description",
+        "created_at",
     }
-} 
+}
+
+ALLOWED_NESTED_FIELDS = {
+    "users": {
+        "id",
+        "username",
+        "role_id",
+    },
+    "role_permissions": {
+        "id",
+        "role_id",
+        "permission_id",
+        "created_at",
+    },
+}
  
 if len(sys.argv) != 3:
  
@@ -125,10 +145,11 @@ with engine.connect() as connection:
     print("FOREIGN KEYS")
     print(foreign_keys)
 
+    
     related_columns_metadata = []
- 
+
     for fk in foreign_keys:
- 
+
         related_columns_result = connection.execute(
             text("""
                 SELECT
@@ -137,32 +158,27 @@ with engine.connect() as connection:
                 FROM information_schema.columns
                 WHERE table_name = :table_name
                 ORDER BY ordinal_position
-           """),
-       
-        {
-            "table_name":
-                fk.foreign_table_name
-        }
-    )
- 
-    related_columns = [
-        {
-            "name": row.column_name,
-            "type": row.data_type
-        }       
-        for row in related_columns_result
-    ]
- 
-    related_columns_metadata.append(
-        {
-            "table":
-                fk.foreign_table_name,
- 
-            "columns":
-                related_columns
-        }
-    )
- 
+            """),
+            {
+                "table_name": fk.foreign_table_name
+            }
+        )
+
+        related_columns = [
+            {
+                "name": row.column_name,
+                "type": row.data_type
+            }
+            for row in related_columns_result
+        ]
+
+        related_columns_metadata.append(
+            {
+                "table": fk.foreign_table_name,
+                "columns": related_columns
+            }
+        )
+
 relationship_metadata = []
  
 for fk in foreign_keys:
@@ -591,6 +607,10 @@ with engine.connect() as connection:
             if column_name in SENSITIVE_NESTED_FIELDS: 
                 continue
  
+            if child_table in ALLOWED_NESTED_FIELDS:
+                if column_name not in ALLOWED_NESTED_FIELDS[child_table]:
+                    continue
+
             python_type = column_type_mapping.get(
                 data_type,
                 "str"
@@ -745,10 +765,14 @@ join_sql = "\n".join(
     join_clauses
 )
 
+if related_select_sql.strip():
+    select_columns_sql = f"{table_name}.*,\n    {related_select_sql}"
+else:
+    select_columns_sql = f"{table_name}.*"
+ 
 select_with_relationships_sql = f"""
 SELECT
-    {table_name}.*,
-    {related_select_sql}
+    {select_columns_sql}
 FROM {table_name}
  
 {join_sql}
