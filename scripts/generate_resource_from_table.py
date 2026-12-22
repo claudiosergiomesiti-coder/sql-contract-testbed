@@ -37,7 +37,7 @@ ALLOWED_RESPONSE_FIELDS = {
 }
 
 ALLOWED_NESTED_FIELDS = {
-    "users": {
+    "users_api299_test": {
         "id",
         "username",
         "role_id",
@@ -48,7 +48,47 @@ ALLOWED_NESTED_FIELDS = {
         "permission_id",
         "created_at",
     },
+    "sessions": {
+        "id",
+        "user_id",
+        "created_at",
+        "expires_at",
+    },
+    "user_permissions": {
+        "id",
+        "user_id",
+        "permission_id",
+        "created_at",
+    },
+    "login_events": {
+        "id",
+        "user_id",
+        "event_type",
+        "created_at",
+    },
+    "mfa_methods": {
+        "id",
+        "user_id",
+        "method_type",
+        "is_enabled",
+        "created_at",
+    },
+    "access_review_items": {
+        "id",
+        "campaign_id",
+        "user_id",
+        "review_status",
+        "created_at",
+    },
+    "sod_violations": {
+        "id",
+        "user_id",
+        "rule_id",
+        "violation_status",
+        "created_at",
+    },
 }
+
  
 if len(sys.argv) != 3:
  
@@ -256,8 +296,14 @@ child_collection_queries = []
 for child_relationship in (
     child_relationship_metadata
 ):
- 
+
+    child_table = child_relationship["child_table"]
+
+    if child_table not in ALLOWED_NESTED_FIELDS:
+        continue
+
     child_collection_queries.append(
+
         {
             "child_table":
                 child_relationship[
@@ -601,7 +647,17 @@ with engine.connect() as connection:
         )
  
         child_columns = list(columns_result)
- 
+
+        if child_table not in ALLOWED_NESTED_FIELDS:
+
+            print()
+            print(
+                f"API299 WARNING: La tabla '{child_table}' "
+                "no tiene campos anidados autorizados."
+            )
+
+            continue
+
         collection_nested_schema_lines.append(
             f"class {class_name}(BaseModel):"
         )
@@ -657,10 +713,13 @@ for child_relationship in (
     child_relationship_metadata
 ):
  
-    base_name = child_relationship[
-        "child_table"
-    ][:-1]
- 
+    child_table = child_relationship["child_table"]
+
+    if child_table not in ALLOWED_NESTED_FIELDS:
+        continue
+
+    base_name = child_table[:-1]
+
     class_name = (
         "".join(
             part.capitalize()
