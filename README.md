@@ -351,3 +351,40 @@ Uses:
  
 related_columns_metadata
 TYPE_MAP
+
+---
+
+## API300 - Automated Security Tests
+Status: IN PROGRESS
+
+Security regression tests for API298 and API299.
+
+Test file:
+tests/test_api300_security.py
+
+Validated checks:
+- Authorized main resources: users and roles.
+- Unauthorized main resource: carriers.
+- Authorized nested collection configuration.
+- Unauthorized nested collection configuration.
+- Exclusion of session_token from sessions.
+- Generator rejection of unauthorized main resources.
+- Static AST checks for nested authorization guards.
+
+Validation command:
+python -m unittest discover -s tests -p "test_api300_security.py" -v
+
+Last confirmed result:
+Ran 7 tests
+OK
+
+Isolated runtime validation: PASSED
+- Unauthorized users collection blocked.
+- API299 WARNING emitted.
+- UserNestedResponse and users collection excluded.
+- result_users queries not generated.
+- Authorized role_permissions preserved.
+- Generated schema, service and router compiled successfully.
+
+Pending:
+- Final Git review and publication.

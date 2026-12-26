@@ -37,7 +37,7 @@ ALLOWED_RESPONSE_FIELDS = {
 }
 
 ALLOWED_NESTED_FIELDS = {
-    "users_api299_test": {
+    "users": {
         "id",
         "username",
         "role_id",
